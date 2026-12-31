@@ -262,7 +262,7 @@
         <button id="hud-quest-btn" title="任务日志" aria-label="任务日志" class="min-h-[40px] min-w-[40px] px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] flex items-center justify-center gap-1 text-xs font-medium relative">
           <svg class="w-4 h-4 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
           <span class="hidden sm:inline">任务</span>
-          <span id="hud-quest-dot" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs flex items-center justify-center font-mono leading-none">3</span>
+          <span id="hud-quest-dot" class="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs flex items-center justify-center font-mono leading-none font-bold">3</span>
         </button>
 
         <button id="hud-sound-btn" title="音效开关" aria-label="音效开关" class="min-h-[40px] min-w-[40px] rounded-xl border border-[var(--border)] bg-[var(--content)] flex items-center justify-center text-[var(--foreground)]">
@@ -3265,21 +3265,21 @@
           </div>
 
           <!-- Qty & Modifier -->
-          <div class="grid grid-cols-2 gap-3">
-            <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between">
-              <span class="text-xs text-[var(--muted-foreground)]">数量</span>
-              <div class="flex items-center gap-2">
-                <button id="d-qty-minus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
-                <span class="font-mono font-bold w-6 text-center">${d.qty}</span>
-                <button id="d-qty-plus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
+          <div class="grid grid-cols-2 gap-2 sm:gap-3">
+            <div class="px-2 py-2.5 sm:p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-1">
+              <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">数量</span>
+              <div class="flex items-center gap-1 sm:gap-2">
+                <button id="d-qty-minus" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
+                <span class="font-mono font-bold w-5 text-center text-sm">${d.qty}</span>
+                <button id="d-qty-plus" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
               </div>
             </div>
-            <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between">
-              <span class="text-xs text-[var(--muted-foreground)]">调整值</span>
-              <div class="flex items-center gap-2">
-                <button id="d-mod-minus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
-                <span class="font-mono font-bold w-8 text-center">${fmtMod(d.mod)}</span>
-                <button id="d-mod-plus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
+            <div class="px-2 py-2.5 sm:p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-1">
+              <span class="text-xs text-[var(--muted-foreground)] whitespace-nowrap">调整</span>
+              <div class="flex items-center gap-1 sm:gap-2">
+                <button id="d-mod-minus" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
+                <span class="font-mono font-bold w-7 text-center text-sm">${fmtMod(d.mod)}</span>
+                <button id="d-mod-plus" class="w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
               </div>
             </div>
           </div>

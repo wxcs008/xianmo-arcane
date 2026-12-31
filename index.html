@@ -1,0 +1,3547 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="description" content="仙魔奥域 — 适配各大手机屏幕的 D&D 5e 魔法世界基础规则与自由互动冒险 Web 应用。" />
+  <meta name="theme-color" content="#1e1b18" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="仙魔奥域" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <title>仙魔奥域 · 修仙与魔法互动世界</title>
+  <script src="https://www.gstatic.com/antigravity/web/dev/tailwindcss.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --background: #f5efe6;
+      --content: #ede5d8;
+      --card: #fbf8f3;
+      --sidebar: #f0e8dc;
+      --card-border: #d9cebc;
+      --border: #d5c9b6;
+      --foreground: #26201a;
+      --muted-foreground: #6b5d4f;
+      --placeholder: #8f8172;
+      --code-foreground: #5c3317;
+      --primary: #9a4a1e;
+      --primary-foreground: #fffaf3;
+      --secondary: #e5dac9;
+      --secondary-foreground: #2e261f;
+      --accent: #c58b32;
+      --link: #8c441c;
+      --success: #2f7d4c;
+      --warning: #b06c14;
+      --error: #b3362e;
+      --chart-1: #3b6ea5;
+      --chart-2: #2e848f;
+      --chart-3: #3e7f4e;
+      --chart-4: #b27a2c;
+      --chart-5: #8d6346;
+      --chart-6: #526e8e;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --background: #171411;
+        --content: #221e19;
+        --card: #1d1915;
+        --sidebar: #191612;
+        --card-border: #383128;
+        --border: #3a3229;
+        --foreground: #f2ebe1;
+        --muted-foreground: #a99c8d;
+        --placeholder: #7a6f63;
+        --code-foreground: #e6b892;
+        --primary: #d98345;
+        --primary-foreground: #1b140d;
+        --secondary: #2d2720;
+        --secondary-foreground: #f2ebe1;
+        --accent: #d8a754;
+        --link: #e39b62;
+        --success: #5cb87b;
+        --warning: #e0a344;
+        --error: #df6961;
+        --chart-1: #6aa0d8;
+        --chart-2: #5cb6c0;
+        --chart-3: #68b87b;
+        --chart-4: #dda555;
+        --chart-5: #b88a68;
+        --chart-6: #7c9cbf;
+      }
+    }
+    body {
+      background: var(--background);
+      color: var(--foreground);
+      font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Noto Sans SC', sans-serif;
+    }
+    .hidden { display: none; }
+    .tint-primary { background: rgba(154, 74, 30, 0.12); background: color-mix(in srgb, var(--primary) 14%, transparent); }
+    .tint-success { background: rgba(47, 125, 76, 0.12); background: color-mix(in srgb, var(--success) 14%, transparent); }
+    .tint-warning { background: rgba(176, 108, 20, 0.14); background: color-mix(in srgb, var(--warning) 16%, transparent); }
+    .tint-error { background: rgba(179, 54, 46, 0.12); background: color-mix(in srgb, var(--error) 14%, transparent); }
+    .tint-muted { background: rgba(38, 32, 26, 0.06); background: color-mix(in srgb, var(--foreground) 6%, transparent); }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overscroll-behavior-y: contain;
+      touch-action: manipulation;
+    }
+
+    .safe-top {
+      padding-top: env(safe-area-inset-top, 0px);
+    }
+
+    .safe-bottom {
+      padding-bottom: max(env(safe-area-inset-bottom, 0px), 8px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    .soft-card {
+      background: var(--card, #fbf8f3);
+      border: 1px solid var(--card-border, #d9cebc);
+      box-shadow: 0 2px 10px color-mix(in srgb, var(--foreground, #26201a) 6%, transparent);
+    }
+
+    .tint-primary {
+      background: color-mix(in srgb, var(--primary) 14%, transparent);
+      color: var(--primary);
+      border: 1px solid color-mix(in srgb, var(--primary) 28%, transparent);
+    }
+
+    .tint-success {
+      background: color-mix(in srgb, var(--success) 14%, transparent);
+      color: var(--success);
+      border: 1px solid color-mix(in srgb, var(--success) 28%, transparent);
+    }
+
+    .tint-warning {
+      background: color-mix(in srgb, var(--warning) 16%, transparent);
+      color: var(--warning);
+      border: 1px solid color-mix(in srgb, var(--warning) 32%, transparent);
+    }
+
+    .tint-error {
+      background: color-mix(in srgb, var(--error) 14%, transparent);
+      color: var(--error);
+      border: 1px solid color-mix(in srgb, var(--error) 28%, transparent);
+    }
+
+    .tint-accent {
+      background: color-mix(in srgb, var(--accent) 16%, transparent);
+      color: var(--foreground);
+      border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+    }
+
+    .tint-muted {
+      background: color-mix(in srgb, var(--foreground) 6%, transparent);
+      color: var(--muted-foreground);
+      border: 1px solid var(--border);
+    }
+
+    .map-canvas-bg {
+      background:
+        radial-gradient(circle at 22% 28%, color-mix(in srgb, var(--chart-3) 14%, transparent), transparent 45%),
+        radial-gradient(circle at 78% 72%, color-mix(in srgb, var(--chart-2) 14%, transparent), transparent 48%),
+        color-mix(in srgb, var(--content) 86%, var(--card));
+    }
+
+    @keyframes diceTumble {
+      0% { transform: scale(1) rotate(0deg); }
+      20% { transform: scale(0.92) rotate(-18deg); }
+      45% { transform: scale(1.08) rotate(22deg); }
+      70% { transform: scale(0.96) rotate(-10deg); }
+      100% { transform: scale(1) rotate(0deg); }
+    }
+    .dice-rolling {
+      animation: diceTumble 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes pinPulse {
+      0% { r: 16; opacity: 0.75; }
+      100% { r: 34; opacity: 0; }
+    }
+    .map-pin-pulse {
+      animation: pinPulse 1.9s ease-out infinite;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .fade-in-up {
+      animation: fadeInUp 0.24s ease-out;
+    }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translate(-50%, -10px); }
+      to { opacity: 1; transform: translate(-50%, 0); }
+    }
+    .toast-anim {
+      animation: toastIn 0.22s ease-out;
+    }
+
+    @keyframes shakeHit {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake-hit {
+      animation: shakeHit 0.28s ease-in-out;
+    }
+
+    button:active {
+      transform: scale(0.975);
+    }
+    button {
+      transition: transform 0.1s ease, background-color 0.15s ease, opacity 0.15s ease;
+    }
+
+    .sheet-backdrop {
+      background: rgba(20, 18, 15, 0.56);
+    }
+
+    .modal-scroll {
+      -webkit-overflow-scrolling: touch;
+      overscroll-behavior: contain;
+    }
+
+    .modal-panel-fit {
+      max-height: 86vh;
+      max-height: 86dvh;
+    }
+  </style>
+</head>
+<body class="bg-[var(--background)] text-[var(--foreground)] antialiased min-h-screen">
+
+  <noscript><div style="padding:20px;margin:16px;border-radius:12px;border:1px solid #b3362e;background:#fff4f2;color:#26201a;font-size:14px;line-height:1.6">⚠️ 当前浏览器禁用了 JavaScript，请使用手机 <strong>Chrome / Safari / Edge</strong> 正式浏览器打开。</div></noscript>
+  <!-- Toast Notification -->
+  <div id="toast-container" class="fixed top-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none w-[calc(100%-24px)] max-w-md flex flex-col gap-2 items-center"></div>
+
+  <!-- Top Sticky HUD Header -->
+  <header style="background:var(--card, #fbf8f3)" class="sticky top-0 z-30 safe-top bg-[var(--card)]/95 border-b border-[var(--border)]">
+    <div class="max-w-5xl mx-auto px-3 py-2 flex items-center justify-between gap-2">
+      <!-- Character Summary Pill (Click -> Character tab) -->
+      <button id="hud-char-btn" class="flex items-center gap-2 min-w-0 text-left rounded-xl px-2 py-1 hover:bg-[var(--content)] flex-1">
+        <div id="hud-avatar" class="w-9 h-9 rounded-full tint-primary flex items-center justify-center shrink-0 text-base font-bold">
+          法
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <span id="hud-name" class="font-semibold text-sm truncate">莱奥</span>
+            <span id="hud-lv" class="text-xs px-1.5 py-0.5 rounded-md tint-muted shrink-0 tabular-nums">Lv.1</span>
+          </div>
+          <div class="flex items-center gap-1.5 sm:gap-2 mt-0.5 text-xs text-[var(--muted-foreground)] whitespace-nowrap">
+            <span class="flex items-center gap-1 shrink-0">
+              <span class="hidden sm:inline-block w-16 h-1.5 rounded-full overflow-hidden bg-[var(--content)] border border-[var(--border)]">
+                <span id="hud-hp-bar" class="block h-full bg-[var(--success)] transition-all duration-300" style="width:100%"></span>
+              </span>
+              <span class="sm:hidden">HP</span>
+              <span id="hud-hp" class="font-mono tabular-nums text-[var(--foreground)] font-semibold">10/10</span>
+            </span>
+            <span class="shrink-0 font-mono tabular-nums">AC <b id="hud-ac" class="text-[var(--foreground)]">12</b></span>
+            <span class="hidden sm:inline shrink-0 font-mono tabular-nums">🪙 <b id="hud-gold" class="text-[var(--foreground)]">45</b></span>
+          </div>
+        </div>
+      </button>
+
+      <!-- Right Action Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="hud-quest-btn" title="任务日志" aria-label="任务日志" class="min-h-[40px] min-w-[40px] px-2 rounded-xl border border-[var(--border)] bg-[var(--content)] flex items-center justify-center gap-1 text-xs font-medium relative">
+          <svg class="w-4 h-4 text-[var(--primary)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"/></svg>
+          <span class="hidden sm:inline">任务</span>
+          <span id="hud-quest-dot" class="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-[var(--primary)] text-[var(--primary-foreground)] text-xs flex items-center justify-center font-mono leading-none">3</span>
+        </button>
+
+        <button id="hud-sound-btn" title="音效开关" aria-label="音效开关" class="min-h-[40px] min-w-[40px] rounded-xl border border-[var(--border)] bg-[var(--content)] flex items-center justify-center text-[var(--foreground)]">
+          <svg id="icon-sound-on" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <svg id="icon-sound-off" class="w-4 h-4 hidden text-[var(--muted-foreground)]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>
+        </button>
+
+        <button id="hud-dice-btn" title="快速投骰" aria-label="快速投骰" class="min-h-[40px] px-2.5 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] flex items-center justify-center gap-1 text-xs font-semibold shadow-sm">
+          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><path d="M12 2v20M3 7l9 5 9-5"/></svg>
+          <span class="hidden sm:inline">d20</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Scrollable Content -->
+  <main class="max-w-5xl mx-auto px-3 pt-3 pb-24 sm:px-4">
+    <!-- TAB: WORLD MAP -->
+    <section id="tab-world" class="space-y-3 fade-in-up"></section>
+
+    <!-- TAB: ADVENTURE SANDBOX -->
+    <section id="tab-adventure" class="space-y-3 hidden fade-in-up"></section>
+
+    <!-- TAB: CHARACTER SHEET -->
+    <section id="tab-character" class="space-y-3 hidden fade-in-up"></section>
+
+    <!-- TAB: CODEX / RULES / SPELLS / BESTIARY -->
+    <section id="tab-codex" class="space-y-3 hidden fade-in-up"></section>
+
+    <!-- TAB: DICE TRAY & DM TOOLS -->
+    <section id="tab-dice" class="space-y-3 hidden fade-in-up"></section>
+  </main>
+
+  <!-- Bottom Thumb-Zone Navigation -->
+  <nav aria-label="主导航" style="background:var(--card, #fbf8f3)" class="fixed bottom-0 inset-x-0 z-30 bg-[var(--card)]/95 border-t border-[var(--border)] safe-bottom">
+    <div class="max-w-5xl mx-auto grid grid-cols-5 px-1 pt-1">
+      <button data-tab="world" class="nav-btn min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+        <span>世界</span>
+      </button>
+      <button data-tab="adventure" class="nav-btn min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/></svg>
+        <span>冒险</span>
+      </button>
+      <button data-tab="character" class="nav-btn min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+        <span>角色</span>
+      </button>
+      <button data-tab="codex" class="nav-btn min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+        <span>法典</span>
+      </button>
+      <button data-tab="dice" class="nav-btn min-h-[52px] flex flex-col items-center justify-center gap-0.5 rounded-xl text-xs font-medium">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round"><polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"/><path d="M12 2v20M3 7l9 5 9-5"/></svg>
+        <span>骰盘</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- Modal / Bottom Sheet Host -->
+  <div id="modal-root" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center sheet-backdrop p-0 sm:p-4">
+    <div id="modal-panel" style="background:var(--card, #fbf8f3);color:var(--foreground, #26201a)" class="w-full sm:max-w-lg modal-panel-fit flex flex-col rounded-t-2xl sm:rounded-2xl border border-[var(--border)] shadow-2xl overflow-hidden safe-bottom">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-[var(--border)] shrink-0">
+        <h3 id="modal-title" class="font-bold text-base truncate pr-2">详情</h3>
+        <button id="modal-close" aria-label="关闭" class="min-h-[38px] min-w-[38px] rounded-full bg-[var(--content)] border border-[var(--border)] flex items-center justify-center text-sm">✕</button>
+      </div>
+      <div id="modal-body" class="p-4 flex-1 min-h-0 overflow-y-auto modal-scroll space-y-3 text-sm"></div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================
+       1. D&D 5E CORE DATA (Chinese)
+       ========================================================= */
+    const STORAGE_KEY = 'aeredor_dnd_state_v1';
+
+    const ABILITIES = {
+      str: { label: '力量', short: 'STR', desc: '肉体爆发力、近战攻击与搬运重物' },
+      dex: { label: '敏捷', short: 'DEX', desc: '灵活性、先攻、闪避、远程攻击与护甲等级' },
+      con: { label: '体质', short: 'CON', desc: '生命值上限、耐力与法术专注维持' },
+      int: { label: '智力', short: 'INT', desc: '奥术知识、逻辑推理、调查与记忆力' },
+      wis: { label: '感知', short: 'WIS', desc: '直觉、察觉、洞悉谎言、自然与神术' },
+      cha: { label: '魅力', short: 'CHA', desc: '气场、说服力、欺瞒、威吓与领导力' }
+    };
+
+    const SKILLS = [
+      { id: 'athletics', name: '运动', ability: 'str' },
+      { id: 'acrobatics', name: '体操', ability: 'dex' },
+      { id: 'sleight', name: '巧手', ability: 'dex' },
+      { id: 'stealth', name: '隐匿', ability: 'dex' },
+      { id: 'arcana', name: '奥秘', ability: 'int' },
+      { id: 'history', name: '历史', ability: 'int' },
+      { id: 'investigation', name: '调查', ability: 'int' },
+      { id: 'nature', name: '自然', ability: 'int' },
+      { id: 'religion', name: '宗教', ability: 'int' },
+      { id: 'animal', name: '驯兽', ability: 'wis' },
+      { id: 'insight', name: '洞悉', ability: 'wis' },
+      { id: 'medicine', name: '医药', ability: 'wis' },
+      { id: 'perception', name: '察觉', ability: 'wis' },
+      { id: 'survival', name: '生存', ability: 'wis' },
+      { id: 'deception', name: '欺瞒', ability: 'cha' },
+      { id: 'intimidation', name: '威吓', ability: 'cha' },
+      { id: 'performance', name: '表演', ability: 'cha' },
+      { id: 'persuasion', name: '游说', ability: 'cha' }
+    ];
+
+    const RACES = {
+      human: { name: '人类', badge: '全能适应', bonus: { str:1, dex:1, con:1, int:1, wis:1, cha:1 }, speed: 30, trait: '六项属性均 +1，适应力极强' },
+      elf: { name: '高等精灵', badge: '敏锐奥术', bonus: { dex:2, int:1 }, speed: 30, trait: '敏捷+2 智力+1；黑暗视觉；长休仅需4小时冥想' },
+      dwarf: { name: '丘陵矮人', badge: '坚毅如岩', bonus: { con:2, wis:1 }, speed: 25, trait: '体质+2 感知+1；每级额外 +1 生命值；毒素抗性' },
+      tiefling: { name: '提夫林', badge: '炼狱血脉', bonus: { cha:2, int:1 }, speed: 30, trait: '魅力+2 智力+1；火焰伤害抗性；黑暗视觉' },
+      halfling: { name: '轻足半身人', badge: '幸运灵巧', bonus: { dex:2, cha:1 }, speed: 25, trait: '敏捷+2 魅力+1；大失败(1点)时可重投一次' }
+    };
+
+    const CLASSES = {
+      wizard: {
+        name: '法师', icon: '法', hitDie: 6, primary: 'int', castAbility: 'int', isCaster: true,
+        baseAC: 10, weapon: { name: '奥术木杖', dice: '1d6', stat: 'int', desc: '凝聚魔力的击打' },
+        skills: ['arcana', 'investigation', 'history'],
+        startSpells: ['fire_bolt', 'prestidigitation', 'magic_missile', 'shield', 'detect_magic', 'burning_hands'],
+        baseStats: { str: 8, dex: 14, con: 13, int: 15, wis: 12, cha: 10 },
+        trait: '最博学的奥术施法者，可使用法术书学习丰富法术与仪式施法。'
+      },
+      cleric: {
+        name: '牧师', icon: '牧', hitDie: 8, primary: 'wis', castAbility: 'wis', isCaster: true,
+        baseAC: 14, weapon: { name: '圣印权杖', dice: '1d6', stat: 'str', desc: '伴随微光的锤击' },
+        skills: ['medicine', 'religion', 'insight'],
+        startSpells: ['sacred_flame', 'healing_word', 'detect_magic', 'shield', 'thunderwave'],
+        baseStats: { str: 13, dex: 10, con: 14, int: 10, wis: 15, cha: 12 },
+        trait: '侍奉神祇的疗愈与防护者，兼具中甲防御力与强力神术。'
+      },
+      rogue: {
+        name: '游荡者', icon: '贼', hitDie: 8, primary: 'dex', castAbility: 'int', isCaster: false,
+        baseAC: 12, weapon: { name: '双生短剑', dice: '1d6', stat: 'dex', desc: '附带偷袭敏捷加成' },
+        skills: ['stealth', 'sleight', 'deception', 'perception'],
+        startSpells: ['minor_illusion'],
+        baseStats: { str: 10, dex: 15, con: 12, int: 13, wis: 12, cha: 14 },
+        trait: '潜行与开锁专家，战斗中首次攻击额外触发【偷袭】+1d6伤害。'
+      },
+      fighter: {
+        name: '战士', icon: '战', hitDie: 10, primary: 'str', castAbility: 'str', isCaster: false,
+        baseAC: 16, weapon: { name: '精钢长剑', dice: '1d8', stat: 'str', desc: '稳健致命的斩击' },
+        skills: ['athletics', 'intimidation', 'perception'],
+        startSpells: [],
+        baseStats: { str: 15, dex: 12, con: 14, int: 9, wis: 12, cha: 11 },
+        trait: '精通全甲与兵器的前线支柱，拥有极高AC与【回气】自愈能力。'
+      },
+      druid: {
+        name: '德鲁伊', icon: '德', hitDie: 8, primary: 'wis', castAbility: 'wis', isCaster: true,
+        baseAC: 13, weapon: { name: '橡木弯刀', dice: '1d6', stat: 'wis', desc: '缠绕藤蔓的自然之刃' },
+        skills: ['nature', 'survival', 'perception'],
+        startSpells: ['ray_of_frost', 'healing_word', 'thunderwave', 'charm_person'],
+        baseStats: { str: 10, dex: 13, con: 14, int: 12, wis: 15, cha: 10 },
+        trait: '驾驭自然元素与荒野灵气的施法者，擅长控场与疗愈。'
+      },
+      bard: {
+        name: '吟游诗人', icon: '诗', hitDie: 8, primary: 'cha', castAbility: 'cha', isCaster: true,
+        baseAC: 12, weapon: { name: '决斗细剑', dice: '1d8', stat: 'dex', desc: '优雅而迅捷的刺击' },
+        skills: ['persuasion', 'performance', 'deception', 'arcana'],
+        startSpells: ['minor_illusion', 'prestidigitation', 'charm_person', 'sleep', 'healing_word'],
+        baseStats: { str: 9, dex: 14, con: 12, int: 12, wis: 10, cha: 15 },
+        trait: '以音律编织魔网的社交大师，兼备交涉天赋与灵活辅助法术。'
+      }
+    };
+
+    const SCHOOLS = [
+      { id: '塑能', name: '塑能 Evocation', desc: '直接操控元素能量造成伤害或治疗（如火球术、治疗真言）。' },
+      { id: '防护', name: '防护 Abjuration', desc: '构筑魔法屏障、驱散或反制法术（如护盾术、解除魔法）。' },
+      { id: '幻术', name: '幻术 Illusion', desc: '扭曲感官制造影像与声音以欺骗对手（如隐形术、幻音术）。' },
+      { id: '咒法', name: '咒法 Conjuration', desc: '召唤生物/物体或进行空间传送（如迷踪步）。' },
+      { id: '预言', name: '预言 Divination', desc: '洞悉隐秘、侦测魔力与预见未来（如侦测魔法）。' },
+      { id: '附魔', name: '附魔 Enchantment', desc: '影响目标心智与情绪（如魅惑人类、睡眠术）。' },
+      { id: '变化', name: '变化 Transmutation', desc: '改变物质性质或增强体能（如羽落术、加速术）。' },
+      { id: '死灵', name: '死灵 Necromancy', desc: '操控生死能量、诅咒与灵魂之力。' }
+    ];
+
+    const SPELLS = [
+      { id: 'fire_bolt', name: '火焰箭', level: 0, school: '塑能', castTime: '1动作', range: '120尺', components: 'V, S', duration: '立即', damage: '1d10', saveOrAttack: 'attack', classes: ['法师'], desc: '你向目标投射出一枚火焰尘埃。进行远程法术攻击，命中造成 1d10 火焰伤害。' },
+      { id: 'ray_of_frost', name: '霜冻射线', level: 0, school: '塑能', castTime: '1动作', range: '60尺', components: 'V, S', duration: '立即', damage: '1d8', saveOrAttack: 'attack', classes: ['法师','德鲁伊'], desc: '一道冰蓝寒光射向敌人，造成 1d8 冷冻伤害并使目标速度降低10尺。' },
+      { id: 'sacred_flame', name: '神圣火焰', level: 0, school: '塑能', castTime: '1动作', range: '60尺', components: 'V, S', duration: '立即', damage: '1d8', saveOrAttack: 'save', saveStat: 'dex', classes: ['牧师'], desc: '耀眼的圣光如火焰般降临。目标需进行敏捷豁免，失败受到 1d8 光耀伤害。' },
+      { id: 'prestidigitation', name: '魔法伎俩', level: 0, school: '变化', castTime: '1动作', range: '10尺', components: 'V, S', duration: '至多1小时', damage: null, saveOrAttack: 'utility', classes: ['法师','吟游诗人'], desc: '初阶奥术戏法：制造无害火花、点燃蜡烛、清洁衣物、改变食物味道或凝聚小饰品。' },
+      { id: 'minor_illusion', name: '幻音术', level: 0, school: '幻术', castTime: '1动作', range: '30尺', components: 'S, M', duration: '1分钟', damage: null, saveOrAttack: 'utility', classes: ['法师','游荡者','吟游诗人'], desc: '在指定位置制造逼真的声音或静物虚影，用于诱敌、掩护潜行或取悦观众。' },
+
+      { id: 'magic_missile', name: '魔法飞弹', level: 1, school: '塑能', castTime: '1动作', range: '120尺', components: 'V, S', duration: '立即', damage: '3d4+3', saveOrAttack: 'auto', classes: ['法师'], desc: '发射三枚发光的力场飞镖，无需攻击检定必然命中，合计造成 3d4+3 力场伤害！' },
+      { id: 'shield', name: '护盾术', level: 1, school: '防护', castTime: '1反应', range: '自身', components: 'V, S', duration: '1轮', damage: null, acBonus: 5, saveOrAttack: 'utility', classes: ['法师','牧师'], desc: '凝聚无形力场护盾，直至下回合开始前护甲等级(AC) +5，并完全免疫魔法飞弹。' },
+      { id: 'burning_hands', name: '燃烧之手', level: 1, school: '塑能', castTime: '1动作', range: '自身(15尺锥)', components: 'V, S', duration: '立即', damage: '3d6', saveOrAttack: 'save', saveStat: 'dex', classes: ['法师'], desc: '从张开的指尖喷射扇形烈焰。目标需通过敏捷豁免，失败受到 3d6 火焰伤害（成功减半）。' },
+      { id: 'healing_word', name: '治疗真言', level: 1, school: '塑能', castTime: '1附赠动作', range: '60尺', components: 'V', duration: '立即', heal: '1d4+4', saveOrAttack: 'heal', classes: ['牧师','德鲁伊','吟游诗人'], desc: '吟诵蕴含生机的真言，立即为你或视野内同伴恢复 1d4 + 施法属性调整值 HP。' },
+      { id: 'detect_magic', name: '侦测魔法', level: 1, school: '预言', castTime: '1动作/仪式', range: '自身(30尺)', components: 'V, S', duration: '专注10分钟', damage: null, saveOrAttack: 'utility', classes: ['法师','牧师','德鲁伊','吟游诗人'], desc: '感知30尺内所有魔法灵光及其所属学派，探索隐藏机关、宝箱与禁忌卷轴的利器。' },
+      { id: 'charm_person', name: '魅惑人类', level: 1, school: '附魔', castTime: '1动作', range: '30尺', components: 'V, S', duration: '1小时', damage: null, saveOrAttack: 'save', saveStat: 'wis', classes: ['法师','德鲁伊','吟游诗人'], desc: '使一名类人生物通过感知豁免，失败则视你为友善熟人（社交检定获得优势）。' },
+      { id: 'sleep', name: '睡眠术', level: 1, school: '附魔', castTime: '1动作', range: '90尺', components: 'V, S, M', duration: '1分钟', damage: '2d8+6', saveOrAttack: 'auto', sleepEffect: true, classes: ['法师','吟游诗人'], desc: '撒出魔法沙尘使低血量敌人陷入沉睡（本引擎中转化为眩晕效果并造成 2d8 震慑压制）。' },
+      { id: 'thunderwave', name: '雷鸣波', level: 1, school: '塑能', castTime: '1动作', range: '自身(15尺方)', components: 'V, S', duration: '立即', damage: '2d8', saveOrAttack: 'save', saveStat: 'con', classes: ['法师','牧师','德鲁伊','吟游诗人'], desc: '释放震耳欲聋的雷鸣冲击波，目标体质豁免失败受 2d8 雷鸣伤害并被震退。' },
+      { id: 'feather_fall', name: '羽落术', level: 1, school: '变化', castTime: '1反应', range: '60尺', components: 'V, M', duration: '1分钟', damage: null, saveOrAttack: 'utility', classes: ['法师','吟游诗人'], desc: '在坠落瞬间使自己或最多五名生物如羽毛般轻盈降落，免疫坠落伤害。' },
+
+      { id: 'scorching_ray', name: '灼热射线', level: 2, school: '塑能', castTime: '1动作', range: '120尺', components: 'V, S', duration: '立即', damage: '4d6', saveOrAttack: 'attack', classes: ['法师'], desc: '发射数道灼热火焰射线攻击敌人（简化版合计 4d6 火焰伤害），爆发极强。' },
+      { id: 'misty_step', name: '迷踪步', level: 2, school: '咒法', castTime: '1附赠动作', range: '自身', components: 'V', duration: '立即', damage: null, saveOrAttack: 'utility', classes: ['法师'], desc: '瞬间化作银色薄雾闪现至30尺内可见的位置，可轻松脱离包围或越过障碍。' },
+      { id: 'invisibility', name: '隐形术', level: 2, school: '幻术', castTime: '1动作', range: '触及', components: 'V, S, M', duration: '专注1小时', damage: null, saveOrAttack: 'utility', classes: ['法师','吟游诗人'], desc: '使目标在攻击或施法前完全隐形，潜行与侦察行动获得极高优势。' },
+      { id: 'shatter', name: '粉碎音波', level: 2, school: '塑能', castTime: '1动作', range: '60尺', components: 'V, S, M', duration: '立即', damage: '3d8', saveOrAttack: 'save', saveStat: 'con', classes: ['法师','吟游诗人'], desc: '爆发撕裂耳膜的锐利音波，对无机物与构装体尤其致命，造成 3d8 雷鸣伤害。' },
+
+      { id: 'fireball', name: '火球术', level: 3, school: '塑能', castTime: '1动作', range: '150尺', components: 'V, S, M', duration: '立即', damage: '8d6', saveOrAttack: 'save', saveStat: 'dex', classes: ['法师'], desc: '经典奥术王牌！在20尺半径内引爆炽热火球，造成毁灭性的 8d6 火焰伤害！' },
+      { id: 'lightning_bolt', name: '闪电束', level: 3, school: '塑能', castTime: '1动作', range: '自身(100尺线)', components: 'V, S, M', duration: '立即', damage: '8d6', saveOrAttack: 'save', saveStat: 'dex', classes: ['法师'], desc: '一道穿透战场的耀眼雷霆直线，造成 8d6 闪电伤害（敏捷豁免成功减半）。' },
+      { id: 'dispel_magic', name: '解除魔法', level: 3, school: '防护', castTime: '1动作', range: '120尺', components: 'V, S', duration: '立即', damage: null, saveOrAttack: 'utility', classes: ['法师','牧师','德鲁伊','吟游诗人'], desc: '抹除目标身上的魔法结界或诅咒；对三环及以下法术自动生效。' },
+      { id: 'haste', name: '加速术', level: 3, school: '变化', castTime: '1动作', range: '30尺', components: 'V, S, M', duration: '专注1分钟', damage: null, acBonus: 2, saveOrAttack: 'utility', classes: ['法师'], desc: '目标速度翻倍，AC +2，敏捷豁免获优势，每回合获得额外动作。' }
+    ];
+
+    const ITEMS = {
+      potion: { id: 'potion', name: '治疗药水', type: 'consumable', price: 15, effectDesc: '恢复 2d4+2 HP', heal: '2d4+2' },
+      hi_potion: { id: 'hi_potion', name: '高效治疗药水', type: 'consumable', price: 38, effectDesc: '恢复 4d4+4 HP', heal: '4d4+4' },
+      mana_crystal: { id: 'mana_crystal', name: '法力水晶', type: 'consumable', price: 25, effectDesc: '立即恢复 1 个法术位', restoreSlot: 1 },
+      fire_scroll: { id: 'fire_scroll', name: '火球术卷轴', type: 'scroll', price: 50, effectDesc: '无需法术位释放一次【火球术】(8d6)', castSpell: 'fireball' },
+      torch: { id: 'torch', name: '长燃火把', type: 'gear', price: 4, effectDesc: '驱散黑暗，洞穴/遗迹调查+2' },
+      lockpick: { id: 'lockpick', name: '盗贼工具', type: 'gear', price: 18, effectDesc: '开锁与拆除陷阱检定+2' },
+      ale: { id: 'ale', name: '银月麦酒', type: 'consumable', price: 5, effectDesc: '恢复 1d4 HP 并提升交谈兴致', heal: '1d4' },
+      star_badge: { id: 'star_badge', name: '星辉徽章', type: 'quest', price: 0, effectDesc: '镶嵌星辰碎片的古银徽章（任务物品）' },
+      forbidden_tome: { id: 'forbidden_tome', name: '上古禁书', type: 'quest', price: 0, effectDesc: '记录霜冠奥秘的暗皮典籍（任务物品）' },
+      frost_amulet: { id: 'frost_amulet', name: '霜纹护符', type: 'relic', price: 80, effectDesc: 'AC +1 的精美附魔护符', acBonus: 1 }
+    };
+
+    const MONSTERS = {
+      goblin: { id: 'goblin', name: '哥布林斥候', cr: '1/4', maxHp: 9, ac: 13, atkBonus: 4, dmg: '1d6+2', atkName: '生锈弯刀', xp: 55, gold: 9, weak: '火焰、近战强攻', desc: '潜伏于低语森林边缘的狡猾绿皮掠夺者，擅长偷袭。' },
+      skeleton: { id: 'skeleton', name: '骷髅卫兵', cr: '1/4', maxHp: 13, ac: 13, atkBonus: 4, dmg: '1d6+2', atkName: '残破长剑', xp: 60, gold: 7, weak: '钝击、光耀', desc: '被矿坑死灵魔力唤醒的古老矿坑守卫。' },
+      bandit: { id: 'bandit', name: '黑港盗贼', cr: '1/2', maxHp: 16, ac: 12, atkBonus: 3, dmg: '1d6+2', atkName: '淬毒匕首', xp: 75, gold: 16, weak: '威吓、附魔', desc: '盘踞潮汐港口暗巷的走私客，贪财但怕死。' },
+      mimic: { id: 'mimic', name: '宝箱怪', cr: '2', maxHp: 32, ac: 12, atkBonus: 5, dmg: '1d8+3', atkName: '粘液噬咬', xp: 180, gold: 42, weak: '远程法术、侦测', desc: '伪装成镀金宝箱的狡诈变形怪，用强力粘液困住贪婪的冒险者。' },
+      owlbear: { id: 'owlbear', name: '森林枭熊', cr: '3', maxHp: 42, ac: 13, atkBonus: 6, dmg: '2d6+3', atkName: '狂暴利爪', xp: 240, gold: 28, weak: '控场、风筝', desc: '拥有猫头鹰利喙与棕熊躯干的凶猛魔法兽。' },
+      hag: { id: 'hag', name: '霜冠鬼婆', cr: '3', maxHp: 38, ac: 14, atkBonus: 5, dmg: '2d6+3', atkName: '枯萎之爪', xp: 260, gold: 48, weak: '火焰、解除魔法', desc: '栖息于冰冷废墟中的古老妖精施法者，酷爱收集秘辛。' },
+      golem: { id: 'golem', name: '奥术构装体', cr: '4', maxHp: 48, ac: 15, atkBonus: 6, dmg: '2d8+3', atkName: '符文重拳', xp: 320, gold: 65, weak: '雷鸣、粉碎音波', desc: '古代法师留下的石铁傀儡，魔力核心发出低沉嗡鸣。' },
+      dragon: { id: 'dragon', name: '赤红幼龙', cr: '5', maxHp: 68, ac: 17, atkBonus: 7, dmg: '3d6+4', atkName: '烈焰吐息', xp: 520, gold: 150, weak: '冷冻、高环护盾', desc: '盘踞火山塔顶端的傲慢火龙，鳞片滚烫，守护着古老宝库。' }
+    };
+
+    const LOCATIONS = {
+      tavern: {
+        id: 'tavern', name: '银月酒馆', sub: '起点 · 避风港', danger: '安全', dangerRank: 0,
+        x: 240, y: 315, neighbors: ['academy', 'forest', 'port'],
+        colorVar: '--chart-4',
+        desc: '壁炉柴火噼啪作响，橡木长桌旁聚集着佣兵、吟游诗人与神秘的斗篷客。空气里飘散着烤麦饼与蜂蜜麦酒的暖香。',
+        npcs: [
+          {
+            id: 'elena', name: '艾琳娜', role: '酒馆老板娘', icon: '酒',
+            greeting: '「欢迎回来，旅人！外面林子最近不太平，听说星辉徽章失落在了低语森林。喝一杯还是接点委托？」',
+            options: [
+              { label: '询问关于【星辉徽章】的线索', skill: 'persuasion', dc: 11, success: '艾琳娜压低声音：「一位受伤的信使昨晚提到，他把徽章藏在了低语森林北侧的古老树洞里，周围有哥布林游荡。」', fail: '她摇摇头忙着擦杯子：「这事我也只听了个大概，你自己去森林里找找看吧。」', reward: { questNote: 'star_hint' } },
+              { label: '吹嘘自己的战绩以打折买酒', skill: 'deception', dc: 12, success: '艾琳娜笑出了声：「嘴皮子挺利索！这杯银月麦酒算我请你的，顺便给你留10枚金币当路费。」', fail: '「得了吧，小家伙，你的靴子上连灰石矿坑的泥巴都没有。」她让你乖乖付钱。', reward: { gold: 10, item: 'ale' } },
+              { label: '观察酒馆里可疑的角落', skill: 'perception', dc: 12, success: '你注意到角落里的黑斗篷商贩靴底沾着紫色晶粉——那是霜冠废墟独有的奥术残渣！', fail: '壁炉光影摇曳，吵闹的歌谣盖过了一切，你没发现异常。', reward: { xp: 20 } }
+            ]
+          }
+        ],
+        actions: [
+          { id: 'board', label: '查看委托公告板', desc: '查阅城邦悬赏与最新传闻', skill: 'investigation', dc: 10 },
+          { id: 'perform', label: '在壁炉旁表演赚赏钱', desc: '讲冒险故事或弹奏小曲', skill: 'performance', dc: 12 },
+          { id: 'shop', label: '打开补给商店', type: 'shop', items: ['potion', 'ale', 'torch', 'lockpick', 'mana_crystal'] },
+          { id: 'rest', label: '租房长休 (10金币)', type: 'rest_inn', cost: 10 }
+        ],
+        encounters: []
+      },
+      academy: {
+        id: 'academy', name: '苍穹学院', sub: '奥术圣地', danger: '低危', dangerRank: 1,
+        x: 425, y: 175, neighbors: ['tavern', 'forest', 'ruins'],
+        colorVar: '--chart-1',
+        desc: '高耸的白石尖塔直插云霄，浮动的水晶灯盏照亮了环形回廊。见习法师们低声吟诵咒文，空气中充满微弱的臭氧气息。',
+        npcs: [
+          {
+            id: 'mordecai', name: '莫德凯', role: '大法师', icon: '师',
+            greeting: '「魔法并非儿戏，而是编织现实的精密琴弦。你若愿替我从霜冠废墟取回《上古禁书》，学院将重重酬谢。」',
+            options: [
+              { label: '请教奥术原理并领悟技巧', skill: 'arcana', dc: 12, success: '莫德凯赞许地点头：「悟性极佳！」他为你灌注一丝魔力，你获得 45 XP 与一枚法力水晶。', fail: '他皱眉道：「基础尚浅，建议多翻阅你的【法典】再回来请教。」', reward: { xp: 45, item: 'mana_crystal' } },
+              { label: '预支禁书调查经费', skill: 'persuasion', dc: 14, success: '「谨慎的准备总没错。」他递给你 25 金币和一张保命卷轴。', fail: '「等你带着哪怕一页手抄稿回来，再谈报酬吧。」', reward: { gold: 25, item: 'potion' } },
+              { label: '交付《上古禁书》(需持有)', reqItem: 'forbidden_tome', reward: { completeQuest: 'q_tome', gold: 120, xp: 200, item: 'frost_amulet' } }
+            ]
+          }
+        ],
+        actions: [
+          { id: 'library', label: '阅览奥术图书馆', desc: '查阅魔网法则并获取经验', skill: 'arcana', dc: 11 },
+          { id: 'secret_shelf', label: '搜寻禁忌书架缝隙', desc: '或许有前人遗留的卷轴', skill: 'investigation', dc: 14 },
+          { id: 'shop', label: '学院奥术黑市', type: 'shop', items: ['mana_crystal', 'fire_scroll', 'potion', 'hi_potion'] },
+          { id: 'rest', label: '在冥想室免费短休', type: 'short_rest' }
+        ],
+        encounters: ['golem']
+      },
+      forest: {
+        id: 'forest', name: '低语森林', sub: '荒野 · Lv 1-2', danger: '中危', dangerRank: 2,
+        x: 455, y: 360, neighbors: ['tavern', 'academy', 'mine', 'port'],
+        colorVar: '--chart-3',
+        desc: '参天古木遮蔽天日，微风穿过树叶发出宛如低语般的沙沙声。林间小径布满青苔与不明爪痕，不时闪过萤火般的小精怪。',
+        npcs: [
+          {
+            id: 'sylas', name: '瑟兰', role: '精灵游侠', icon: '游',
+            greeting: '「嘘……前方有哥布林斥候的脚印，再往深处还有一头脾气暴躁的枭熊。你找东西还是打猎？」',
+            options: [
+              { label: '协助追踪古树洞与星辉徽章', skill: 'survival', dc: 11, success: '瑟兰带你绕过陷阱，在一棵雷击橡树洞里发现了发光的【星辉徽章】！', fail: '雨水冲刷了脚印，你们绕了一大圈只捡到几枚散落金币。', reward: { item: 'star_badge', questFlag: 'found_badge', xp: 40 } },
+              { label: '询问林间草药位置', skill: 'nature', dc: 11, success: '你辨识出银叶草，当场调配出一瓶【治疗药水】。', fail: '你误摘了苦涩的蕨菜，还好瑟兰及时阻止了你。', reward: { item: 'potion', xp: 20 } }
+            ]
+          }
+        ],
+        actions: [
+          { id: 'hollow', label: '探索古老树洞', desc: '寻找失落的【星辉徽章】', skill: 'perception', dc: 12 },
+          { id: 'forage', label: '采摘林间魔法草药', desc: '自然/生存检定获取药水', skill: 'nature', dc: 11 },
+          { id: 'hunt', label: '主动巡猎魔物', type: 'encounter', pool: ['goblin', 'goblin', 'owlbear'] }
+        ],
+        encounters: ['goblin', 'owlbear']
+      },
+      port: {
+        id: 'port', name: '潮汐港口', sub: '海商 · 暗巷', danger: '低-中危', dangerRank: 1,
+        x: 200, y: 495, neighbors: ['tavern', 'forest', 'mine'],
+        colorVar: '--chart-2',
+        desc: '咸湿海风裹挟着香料与焦油气味。巨大的木帆船在码头摇曳，水手与走私商人在集市上高声讨价还价。',
+        npcs: [
+          {
+            id: 'crow', name: '鸦羽', role: '神秘商贩', icon: '商',
+            greeting: '「稀有卷轴、附魔护符、矿坑钥匙……只要金币够响，我连龙鳞都能给你弄到。想聊聊秘密吗？」',
+            options: [
+              { label: '识破他的黑市话术', skill: 'insight', dc: 13, success: '你一眼看穿他隐瞒的货仓暗门，鸦羽笑叹着塞给你 30 金币封口费。', fail: '他笑容滴水不漏，反倒向你推销了一堆无关紧要的海怪传闻。', reward: { gold: 30, xp: 35 } },
+              { label: '打听赤红火山塔的航路', skill: 'persuasion', dc: 13, success: '鸦羽给了你一张旧海图笔记：「火山塔就在东南方，若没准备好火抗或治疗药水，别惹那条红龙。」', fail: '「消息可是要收费的，旅人。」', reward: { xp: 25 } }
+            ]
+          }
+        ],
+        actions: [
+          { id: 'alley', label: '侦察码头暗巷', desc: '或许有走私客或遗落宝箱', skill: 'stealth', dc: 12 },
+          { id: 'shop', label: '海港远洋黑市', type: 'shop', items: ['potion', 'hi_potion', 'lockpick', 'fire_scroll', 'frost_amulet'] },
+          { id: 'hunt', label: '清剿港口盗贼', type: 'encounter', pool: ['bandit'] }
+        ],
+        encounters: ['bandit']
+      },
+      mine: {
+        id: 'mine', name: '灰石矿坑', sub: '地城 · Lv 2-3', danger: '高危', dangerRank: 3,
+        x: 560, y: 490, neighbors: ['forest', 'port', 'volcano'],
+        colorVar: '--chart-5',
+        desc: '漆黑深邃的地下坑道回荡着滴水声。岩壁上镶嵌着幽光闪烁的魔力晶簇，旧铁轨一直延伸进未知的黑暗深渊。',
+        npcs: [
+          {
+            id: 'ironbeard', name: '铁须', role: '矮人铁匠', icon: '匠',
+            greeting: '「该死的亡灵占了俺们的新矿脉！坑道深处有股奇怪的低语，如果你能帮忙查清并清理怪物，俺给你打赏！」',
+            options: [
+              { label: '用矮人礼节与他拉近关系', skill: 'history', dc: 11, success: '铁须哈哈大笑：「懂行！拿着这瓶高效药水，下面有宝箱怪，当心！」', fail: '他嘟囔着继续磨锤子：「年轻人先去帮我看看晶簇吧。」', reward: { item: 'hi_potion', xp: 30 } },
+              { label: '威吓他先付定金', skill: 'intimidation', dc: 14, success: '矮人瞪大眼：「好胆气！先给你 25 金币，活着回来再加倍。」', fail: '铁须举起战锤冷哼：「在矮人面前耍狠？省省吧！」', reward: { gold: 25 } }
+            ]
+          }
+        ],
+        actions: [
+          { id: 'crystal', label: '调查发光魔力晶簇', desc: '解开矿坑低语之谜', skill: 'arcana', dc: 13 },
+          { id: 'dig', label: '挥镐开采珍稀矿石', desc: '力量检定获取大量金币', skill: 'athletics', dc: 12 },
+          { id: 'hunt', label: '深入矿脉讨伐', type: 'encounter', pool: ['skeleton', 'mimic'] }
+        ],
+        encounters: ['skeleton', 'mimic']
+      },
+      ruins: {
+        id: 'ruins', name: '霜冠废墟', sub: '遗迹 · Lv 3-4', danger: '高危', dangerRank: 3,
+        x: 720, y: 185, neighbors: ['academy', 'volcano'],
+        colorVar: '--chart-6',
+        desc: '残破的拱柱披覆着永恒寒霜，破碎的奥术法阵在风雪中微弱脉动。这里曾是失落纪元的秘法议会遗址。',
+        npcs: [],
+        actions: [
+          { id: 'altar', label: '破译冰封祭坛符文', desc: '寻找《上古禁书》的下落', skill: 'arcana', dc: 14 },
+          { id: 'search_ruin', label: '在倒塌柱廊中寻宝', desc: '警惕魔法陷阱与鬼婆', skill: 'investigation', dc: 13 },
+          { id: 'hunt', label: '迎战废墟守卫', type: 'encounter', pool: ['hag', 'golem'] }
+        ],
+        encounters: ['hag', 'golem']
+      },
+      volcano: {
+        id: 'volcano', name: '赤红火山塔', sub: '禁地 · Lv 4+', danger: '极危', dangerRank: 4,
+        x: 825, y: 390, neighbors: ['mine', 'ruins'],
+        colorVar: '--error',
+        desc: '熔岩河环绕着黑曜石高塔，滚烫的硫磺烟雾映红了天际。塔顶传来低沉而震撼心灵的龙吟，传说这里封印着世界之心的余烬。',
+        npcs: [],
+        actions: [
+          { id: 'dragon_hoard', label: '潜行窃取龙穴宝藏', desc: '极高难度的敏捷隐匿检定', skill: 'stealth', dc: 16 },
+          { id: 'dragon_boss', label: '挑战【赤红幼龙】', type: 'encounter', pool: ['dragon'] },
+          { id: 'ember_pray', label: '向星辉余烬祭坛祈祷', desc: '宗教/奥秘检定以获得祝福', skill: 'religion', dc: 14 }
+        ],
+        encounters: ['dragon']
+      }
+    };
+
+    const TIMES_OF_DAY = ['晨曦', '正午', '黄昏', '子夜'];
+    const WEATHERS = ['晴朗微风', '轻雾缭绕', '奥术流星', '细雨沥沥', '微凉云涌'];
+
+    const DEFAULT_QUESTS = [
+      { id: 'q_badge', title: '失落的星辉徽章', desc: '前往【低语森林】调查古树洞或拜访瑟兰游侠，寻回星辉徽章。', status: 'active', rewardText: '80 金币 · 120 XP' },
+      { id: 'q_mine', title: '矿坑深处的低语', desc: '在【灰石矿坑】调查发光魔力晶簇并清理潜在威胁。', status: 'active', rewardText: '75 金币 · 140 XP' },
+      { id: 'q_tome', title: '霜冠塔的禁书', desc: '在【霜冠废墟】破译冰封祭坛获取《上古禁书》，带回【苍穹学院】交给莫德凯。', status: 'active', rewardText: '120 金币 · 200 XP · 霜纹护符' }
+    ];
+
+    const NAME_POOL = ['莱奥', '艾拉', '塞拉斯', '薇拉', '索林', '莫琳', '凯恩', '露西娅', '奥利安', '菲欧娜', '格里芬', '莉莉安'];
+
+    /* =========================================================
+       2. STATE MANAGEMENT & PERSISTENCE
+       ========================================================= */
+    function createCharacter(name, raceId, classId, customStats) {
+      const race = RACES[raceId];
+      const cls = CLASSES[classId];
+      const stats = customStats ? { ...customStats } : { ...cls.baseStats };
+      Object.entries(race.bonus).forEach(([k, v]) => {
+        stats[k] = (stats[k] || 10) + v;
+      });
+      const conMod = getMod(stats.con);
+      const dwarfBonus = raceId === 'dwarf' ? 1 : 0;
+      const maxHp = Math.max(6, cls.hitDie + conMod + dwarfBonus);
+      const slotMax = cls.isCaster ? { 1: 2, 2: 0, 3: 0 } : { 1: 0, 2: 0, 3: 0 };
+
+      return {
+        name: name || '莱奥',
+        race: raceId,
+        cls: classId,
+        level: 1,
+        xp: 0,
+        xpNext: 150,
+        stats,
+        hp: maxHp,
+        maxHp,
+        tempAcBonus: 0,
+        gold: 45,
+        slots: { ...slotMax },
+        slotMax: { ...slotMax },
+        spells: [...cls.startSpells],
+        inventory: [
+          { id: 'potion', qty: 2 },
+          { id: 'torch', qty: 1 },
+          ...(cls.isCaster ? [{ id: 'mana_crystal', qty: 1 }] : [{ id: 'lockpick', qty: 1 }])
+        ],
+        proficientSkills: [...cls.skills]
+      };
+    }
+
+    function getDefaultState() {
+      return {
+        char: createCharacter('莱奥', 'elf', 'wizard'),
+        location: 'tavern',
+        visited: ['tavern'],
+        timeIdx: 0,
+        day: 1,
+        weather: '晴朗微风',
+        soundOn: true,
+        quests: JSON.parse(JSON.stringify(DEFAULT_QUESTS)),
+        flags: {},
+        combat: null,
+        log: [
+          {
+            id: 1,
+            type: 'story',
+            title: '旅程开始 · 银月酒馆',
+            text: '你推开橡木门走进仙魔奥域最温暖的【银月酒馆】。壁炉光辉跳动，腰间挂着你的法典与行囊。你可以查看世界地图自由旅行，或在下方输入框写下任何想做的行动！'
+          }
+        ],
+        diceHistory: [],
+        activeTab: 'adventure',
+        activeNpc: null,
+        npcReply: null,
+        codexSub: 'rules',
+        advSub: 'scene',
+        spellFilter: 'all',
+        spellSearch: '',
+        selectedMapNode: 'tavern',
+        diceState: { sides: 20, qty: 1, mod: 0, mode: 'normal', last: null }
+      };
+    }
+
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return getDefaultState();
+        const parsed = JSON.parse(raw);
+        if (!parsed || !parsed.char || !LOCATIONS[parsed.location]) return getDefaultState();
+        return { ...getDefaultState(), ...parsed };
+      } catch (e) {
+        return getDefaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    /* =========================================================
+       3. AUDIO & HAPTICS (Web Audio Synth, zero external files)
+       ========================================================= */
+    let audioCtx = null;
+    function ensureAudio() {
+      if (!state.soundOn) return null;
+      if (!audioCtx) {
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (AC) audioCtx = new AC();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function haptic(ms = 14) {
+      if (navigator.vibrate) {
+        try { navigator.vibrate(ms); } catch (e) {}
+      }
+    }
+
+    function playTone(freq, dur, type = 'sine', vol = 0.08, delay = 0) {
+      const ctx = ensureAudio();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, ctx.currentTime + delay);
+      gain.gain.setValueAtTime(0.0001, ctx.currentTime + delay);
+      gain.gain.exponentialRampToValueAtTime(vol, ctx.currentTime + delay + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + delay + dur);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(ctx.currentTime + delay);
+      osc.stop(ctx.currentTime + delay + dur + 0.02);
+    }
+
+    function sfxDice(isCrit = false, isFail = false) {
+      for (let i = 0; i < 4; i++) {
+        playTone(220 + Math.random() * 260, 0.04, 'triangle', 0.05, i * 0.05);
+      }
+      if (isCrit) {
+        playTone(523, 0.25, 'triangle', 0.09, 0.2);
+        playTone(659, 0.25, 'triangle', 0.09, 0.28);
+        playTone(784, 0.35, 'triangle', 0.1, 0.36);
+        haptic([20, 30, 30]);
+      } else if (isFail) {
+        playTone(190, 0.25, 'sawtooth', 0.06, 0.2);
+        playTone(140, 0.35, 'sawtooth', 0.06, 0.32);
+        haptic(45);
+      } else {
+        haptic(15);
+      }
+    }
+
+    function sfxSpell() {
+      [440, 554, 659, 880].forEach((f, i) => playTone(f, 0.22, 'sine', 0.06, i * 0.045));
+      haptic(18);
+    }
+
+    function sfxHit() {
+      playTone(145, 0.12, 'square', 0.07, 0);
+      playTone(90, 0.15, 'sawtooth', 0.05, 0.04);
+      haptic(26);
+    }
+
+    function sfxHeal() {
+      [392, 494, 587].forEach((f, i) => playTone(f, 0.28, 'sine', 0.06, i * 0.07));
+      haptic(12);
+    }
+
+    /* =========================================================
+       4. D&D MATH & HELPERS
+       ========================================================= */
+    function getMod(score) {
+      return Math.floor((score - 10) / 2);
+    }
+
+    function fmtMod(m) {
+      return m >= 0 ? `+${m}` : `${m}`;
+    }
+
+    function getProfBonus() {
+      return Math.floor((state.char.level - 1) / 4) + 2;
+    }
+
+    function getAC() {
+      const cls = CLASSES[state.char.cls];
+      const dexMod = getMod(state.char.stats.dex);
+      let ac = cls.baseAC;
+      if (state.char.cls === 'wizard' || state.char.cls === 'rogue' || state.char.cls === 'bard') {
+        ac += dexMod;
+      } else if (state.char.cls === 'cleric' || state.char.cls === 'druid') {
+        ac += Math.min(2, dexMod);
+      }
+      if (hasItem('frost_amulet')) ac += 1;
+      ac += (state.char.tempAcBonus || 0);
+      return ac;
+    }
+
+    function getSkillBonus(skillId) {
+      const sk = SKILLS.find(s => s.id === skillId);
+      if (!sk) return 0;
+      let bonus = getMod(state.char.stats[sk.ability]);
+      if (state.char.proficientSkills.includes(skillId)) bonus += getProfBonus();
+      if (skillId === 'investigation' && hasItem('torch')) bonus += 2;
+      if (skillId === 'sleight' && hasItem('lockpick')) bonus += 2;
+      return bonus;
+    }
+
+    function hasItem(itemId) {
+      return state.char.inventory.some(i => i.id === itemId && i.qty > 0);
+    }
+
+    function addItem(itemId, qty = 1) {
+      if (!ITEMS[itemId]) return;
+      const found = state.char.inventory.find(i => i.id === itemId);
+      if (found) found.qty += qty;
+      else state.char.inventory.push({ id: itemId, qty });
+    }
+
+    function removeItem(itemId, qty = 1) {
+      const found = state.char.inventory.find(i => i.id === itemId);
+      if (!found) return false;
+      found.qty -= qty;
+      if (found.qty <= 0) {
+        state.char.inventory = state.char.inventory.filter(i => i.id !== itemId);
+      }
+      return true;
+    }
+
+    function rollDie(sides) {
+      return Math.floor(Math.random() * sides) + 1;
+    }
+
+    function rollExpr(expr) {
+      // Parses e.g. "2d4+2", "1d8-1", "8d6"
+      const m = String(expr).replace(/\s+/g, '').match(/^(\d+)d(\d+)([+-]\d+)?$/i);
+      if (!m) {
+        const n = parseInt(expr, 10) || 0;
+        return { rolls: [n], mod: 0, total: n, expr };
+      }
+      const qty = parseInt(m[1], 10);
+      const sides = parseInt(m[2], 10);
+      const mod = m[3] ? parseInt(m[3], 10) : 0;
+      const rolls = Array.from({ length: qty }, () => rollDie(sides));
+      const sum = rolls.reduce((a, b) => a + b, 0);
+      return { rolls, mod, total: Math.max(0, sum + mod), expr };
+    }
+
+    function rollD20(bonus = 0, mode = 'normal') {
+      let r1 = rollDie(20);
+      let r2 = mode !== 'normal' ? rollDie(20) : null;
+      let raw = r1;
+      let rerolled = false;
+
+      if (mode === 'adv') raw = Math.max(r1, r2);
+      if (mode === 'dis') raw = Math.min(r1, r2);
+
+      // Halfling Luck trait!
+      if (raw === 1 && state.char.race === 'halfling') {
+        raw = rollDie(20);
+        rerolled = true;
+      }
+
+      const total = raw + bonus;
+      return { r1, r2, raw, bonus, total, mode, isCrit: raw === 20, isFumble: raw === 1, rerolled };
+    }
+
+    function addLog(entry) {
+      state.log.unshift({
+        id: Date.now() + Math.floor(Math.random() * 999),
+        time: `第${state.day}天 · ${TIMES_OF_DAY[state.timeIdx]}`,
+        ...entry
+      });
+      if (state.log.length > 45) state.log.pop();
+    }
+
+    function recordDiceHistory(label, detail, total, badge = '') {
+      state.diceHistory.unshift({
+        id: Date.now() + Math.random(),
+        label,
+        detail,
+        total,
+        badge,
+        ts: new Date().toLocaleTimeString('zh-CN', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+      });
+      if (state.diceHistory.length > 20) state.diceHistory.pop();
+    }
+
+    function advanceTime(steps = 1) {
+      state.timeIdx += steps;
+      while (state.timeIdx >= TIMES_OF_DAY.length) {
+        state.timeIdx -= TIMES_OF_DAY.length;
+        state.day += 1;
+        state.weather = WEATHERS[Math.floor(Math.random() * WEATHERS.length)];
+      }
+    }
+
+    function gainXP(amount) {
+      state.char.xp += amount;
+      while (state.char.xp >= state.char.xpNext) {
+        state.char.xp -= state.char.xpNext;
+        state.char.level += 1;
+        state.char.xpNext = Math.round(state.char.xpNext * 1.45);
+        const cls = CLASSES[state.char.cls];
+        const conMod = getMod(state.char.stats.con);
+        const hpGain = Math.max(2, Math.ceil(cls.hitDie / 2) + 1 + conMod + (state.char.race === 'dwarf' ? 1 : 0));
+        state.char.maxHp += hpGain;
+        state.char.hp = state.char.maxHp;
+
+        if (cls.isCaster) {
+          if (state.char.level === 2) state.char.slotMax[1] = 3;
+          if (state.char.level === 3) { state.char.slotMax[1] = 4; state.char.slotMax[2] = 2; }
+          if (state.char.level === 4) { state.char.slotMax[2] = 3; }
+          if (state.char.level >= 5) { state.char.slotMax[3] = Math.min(3, (state.char.slotMax[3] || 0) + 1); }
+          // Grant a signature new spell on level up if available
+          const unlearned = SPELLS.find(sp => sp.level > 0 && sp.level <= Math.ceil(state.char.level / 2) && !state.char.spells.includes(sp.id));
+          if (unlearned) state.char.spells.push(unlearned.id);
+          state.char.slots = { ...state.char.slotMax };
+        }
+        // Ability score boost at even levels
+        if (state.char.level % 2 === 0) {
+          state.char.stats[cls.primary] += 1;
+        }
+        sfxSpell();
+        addLog({ type: 'success', title: `🎉 升级！Lv.${state.char.level}`, text: `你的实力飞跃提升！生命上限 +${hpGain}（已回满），熟练加值 ${fmtMod(getProfBonus())}${cls.isCaster ? '，法术位已扩展并恢复' : ''}。` });
+        toast(`升级至 Lv.${state.char.level}！HP +${hpGain}`, 'success');
+      }
+    }
+
+    function changeHP(delta) {
+      state.char.hp = Math.max(0, Math.min(state.char.maxHp, state.char.hp + delta));
+      if (state.char.hp === 0) {
+        addLog({ type: 'error', title: '陷入濒死状态', text: '你重重倒下！可在【冒险】中紧急休息/被路过的旅人救起（恢复至半血并损失少量金币）。' });
+      }
+    }
+
+    function completeQuest(qid) {
+      const q = state.quests.find(x => x.id === qid);
+      if (q && q.status !== 'done') {
+        q.status = 'done';
+        sfxSpell();
+        toast(`任务完成：《${q.title}》`, 'success');
+      }
+    }
+
+    function consumeSpellSlot(level) {
+      if (level === 0) return true;
+      for (let lv = level; lv <= 3; lv++) {
+        if ((state.char.slots[lv] || 0) > 0) {
+          state.char.slots[lv] -= 1;
+          return lv;
+        }
+      }
+      return false;
+    }
+
+    function restoreOneSlot() {
+      for (let lv = 1; lv <= 3; lv++) {
+        if ((state.char.slots[lv] || 0) < (state.char.slotMax[lv] || 0)) {
+          state.char.slots[lv] += 1;
+          return lv;
+        }
+      }
+      return 0;
+    }
+
+    function hasAnySlot(minLevel = 1) {
+      for (let lv = minLevel; lv <= 3; lv++) {
+        if ((state.char.slots[lv] || 0) > 0) return true;
+      }
+      return false;
+    }
+
+    function esc(s) {
+      return String(s ?? '').replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+    }
+
+    /* =========================================================
+       5. TOAST & MODAL SHEET SYSTEM
+       ========================================================= */
+    function toast(msg, kind = 'primary') {
+      const wrap = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const clsMap = {
+        primary: 'bg-[var(--card)] border-[var(--primary)] text-[var(--foreground)]',
+        success: 'bg-[var(--card)] border-[var(--success)] text-[var(--success)]',
+        error: 'bg-[var(--card)] border-[var(--error)] text-[var(--error)]',
+        warning: 'bg-[var(--card)] border-[var(--warning)] text-[var(--warning)]'
+      };
+      el.className = `toast-anim px-3.5 py-2 rounded-xl border shadow-lg text-xs font-semibold max-w-full text-center ${clsMap[kind] || clsMap.primary}`;
+      el.textContent = msg;
+      wrap.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 2400);
+    }
+
+    function openModal(title, htmlContent, onMount) {
+      document.getElementById('modal-title').textContent = title;
+      const body = document.getElementById('modal-body');
+      body.innerHTML = htmlContent;
+      const root = document.getElementById('modal-root');
+      root.classList.remove('hidden');
+      root.classList.add('flex');
+      if (onMount) onMount(body);
+    }
+
+    function closeModal() {
+      const root = document.getElementById('modal-root');
+      root.classList.add('hidden');
+      root.classList.remove('flex');
+    }
+
+    /* =========================================================
+       6. HEADER & NAVIGATION
+       ========================================================= */
+    function updateHUD() {
+      const cls = CLASSES[state.char.cls];
+      document.getElementById('hud-avatar').textContent = cls.icon;
+      document.getElementById('hud-name').textContent = state.char.name;
+      document.getElementById('hud-lv').textContent = `Lv.${state.char.level}`;
+      document.getElementById('hud-hp').textContent = `${state.char.hp}/${state.char.maxHp}`;
+      const pct = Math.max(0, Math.min(100, Math.round((state.char.hp / state.char.maxHp) * 100)));
+      const bar = document.getElementById('hud-hp-bar');
+      bar.style.width = `${pct}%`;
+      bar.style.background = pct > 50 ? 'var(--success)' : pct > 25 ? 'var(--warning)' : 'var(--error)';
+      document.getElementById('hud-ac').textContent = getAC();
+      document.getElementById('hud-gold').textContent = state.char.gold;
+
+      const activeQuests = state.quests.filter(q => q.status === 'active').length;
+      const dot = document.getElementById('hud-quest-dot');
+      dot.textContent = activeQuests;
+      dot.style.display = activeQuests > 0 ? 'flex' : 'none';
+
+      document.getElementById('icon-sound-on').classList.toggle('hidden', !state.soundOn);
+      document.getElementById('icon-sound-off').classList.toggle('hidden', state.soundOn);
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === state.activeTab;
+        btn.classList.toggle('text-[var(--primary)]', active);
+        btn.classList.toggle('bg-[var(--content)]', active);
+        btn.classList.toggle('text-[var(--muted-foreground)]', !active);
+      });
+    }
+
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['world', 'adventure', 'character', 'codex', 'dice'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        sec.classList.toggle('hidden', t !== tab);
+      });
+      renderCurrentTab();
+      updateHUD();
+      saveState();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function renderCurrentTab() {
+      if (state.activeTab === 'world') renderWorld();
+      if (state.activeTab === 'adventure') renderAdventure();
+      if (state.activeTab === 'character') renderCharacter();
+      if (state.activeTab === 'codex') renderCodex();
+      if (state.activeTab === 'dice') renderDice();
+    }
+
+    /* =========================================================
+       7. TAB 1: INTERACTIVE WORLD MAP (仙魔奥域)
+       ========================================================= */
+    function renderWorld() {
+      const el = document.getElementById('tab-world');
+      const cur = LOCATIONS[state.location];
+      const selId = state.selectedMapNode || state.location;
+      const sel = LOCATIONS[selId];
+      const isCurrent = selId === state.location;
+      const canTravelDirect = cur.neighbors.includes(selId);
+
+      // Build route lines uniquely
+      const drawnPairs = new Set();
+      let routeLines = '';
+      Object.values(LOCATIONS).forEach(loc => {
+        loc.neighbors.forEach(nb => {
+          const key = [loc.id, nb].sort().join('--');
+          if (drawnPairs.has(key)) return;
+          drawnPairs.add(key);
+          const target = LOCATIONS[nb];
+          const isAdjActive = (loc.id === state.location || nb === state.location);
+          routeLines += `<line x1="${loc.x}" y1="${loc.y}" x2="${target.x}" y2="${target.y}" stroke="${isAdjActive ? 'var(--primary)' : 'var(--muted-foreground)'}" stroke-opacity="${isAdjActive ? '0.68' : '0.32'}" stroke-width="${isAdjActive ? '3.5' : '2'}" stroke-dasharray="7 6" />`;
+        });
+      });
+
+      // Build location pins
+      let pins = '';
+      Object.values(LOCATIONS).forEach(loc => {
+        const active = loc.id === state.location;
+        const selected = loc.id === selId;
+        const visited = state.visited.includes(loc.id);
+        const col = `var(${loc.colorVar})`;
+        pins += `
+          <g class="map-node cursor-pointer" data-loc="${loc.id}" transform="translate(${loc.x}, ${loc.y})">
+            <circle r="44" fill="transparent" />
+            ${active ? `<circle r="22" fill="none" stroke="var(--primary)" stroke-width="3" class="map-pin-pulse" />` : ''}
+            <circle r="${selected ? 25 : 21}" fill="var(--card)" stroke="${active ? 'var(--primary)' : selected ? 'var(--foreground)' : col}" stroke-width="${active || selected ? 4.5 : 3}" />
+            <circle r="9" fill="${active ? 'var(--primary)' : visited ? col : 'var(--muted-foreground)'}" />
+            <rect x="-72" y="27" width="144" height="36" rx="12" fill="var(--card)" fill-opacity="0.94" stroke="${active ? 'var(--primary)' : 'var(--border)'}" stroke-width="1.6" />
+            <text y="53" text-anchor="middle" font-size="25" font-weight="${active || selected ? '800' : '700'}" fill="var(--foreground)">${loc.name}</text>
+          </g>
+        `;
+      });
+
+      el.innerHTML = `
+        <div class="soft-card rounded-2xl p-3 sm:p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h1 class="text-lg font-bold leading-tight">仙魔奥域</h1>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">第 ${state.day} 天 · ${TIMES_OF_DAY[state.timeIdx]} · ${state.weather} · 已探索 ${state.visited.length}/${Object.keys(LOCATIONS).length}</p>
+            </div>
+            <button id="btn-go-adv-quick" class="min-h-[38px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+              进入当前场景
+            </button>
+          </div>
+
+          <!-- Responsive Interactive SVG Map -->
+          <div class="rounded-xl border border-[var(--border)] overflow-hidden map-canvas-bg">
+            <svg viewBox="0 0 1000 600" class="w-full h-auto block select-none" role="img" aria-label="仙魔奥域交互式地图">
+              <!-- Decorative Ocean Wave Contours -->
+              <path d="M90,260 Q170,110 380,100 T790,110 Q930,220 910,410 Q850,550 560,545 T140,520 Q50,410 90,260 Z" fill="var(--card)" fill-opacity="0.52" stroke="var(--border)" stroke-width="2" />
+              <path d="M125,280 Q210,145 400,138 T760,150 Q875,245 855,400 Q795,515 560,510 T175,485 Q100,400 125,280 Z" fill="none" stroke="var(--border)" stroke-dasharray="4 6" stroke-opacity="0.6" />
+
+              <!-- Rivers & Coastline Features -->
+              <path d="M445,180 Q415,260 445,355 T550,490" fill="none" stroke="var(--chart-2)" stroke-opacity="0.28" stroke-width="10" stroke-linecap="round" />
+              <path d="M240,320 Q200,410 198,495" fill="none" stroke="var(--chart-2)" stroke-opacity="0.22" stroke-width="6" stroke-linecap="round" />
+
+              <!-- Subtle Mountain Silhouettes (Frost & Volcano) -->
+              <g fill="var(--muted-foreground)" fill-opacity="0.16" stroke="var(--muted-foreground)" stroke-opacity="0.32" stroke-width="1.5">
+                <polygon points="645,130 680,78 715,130" />
+                <polygon points="688,136 730,72 772,136" />
+                <polygon points="785,320 825,248 865,320" />
+                <polygon points="838,332 872,272 904,332" />
+              </g>
+              <!-- Subtle Forest Canopy Clusters -->
+              <g fill="var(--chart-3)" fill-opacity="0.2">
+                <circle cx="395" cy="390" r="26" />
+                <circle cx="430" cy="410" r="22" />
+                <circle cx="500" cy="382" r="28" />
+                <circle cx="485" cy="330" r="20" />
+                <circle cx="410" cy="335" r="18" />
+              </g>
+
+              <!-- Compass Rose -->
+              <g transform="translate(86, 86)" opacity="0.55">
+                <circle r="30" fill="none" stroke="var(--muted-foreground)" stroke-width="1.2" />
+                <polygon points="0,-24 5,-5 0,0 -5,-5" fill="var(--primary)" />
+                <polygon points="0,24 5,5 0,0 -5,5" fill="var(--muted-foreground)" />
+                <text y="-36" text-anchor="middle" font-size="22" font-weight="800" fill="var(--foreground)">北</text>
+              </g>
+
+              <!-- Routes & Nodes -->
+              ${routeLines}
+              ${pins}
+            </svg>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)] text-center">点击地图上任意地标查看详情并启程旅行（支持沿路线自由移动）</p>
+        </div>
+
+        <!-- Selected Location Card -->
+        <div class="soft-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-base font-bold">${sel.name}</h2>
+                <span class="text-xs px-2 py-0.5 rounded-full ${sel.dangerRank >= 3 ? 'tint-error' : sel.dangerRank >= 2 ? 'tint-warning' : 'tint-success'}">${sel.danger}</span>
+                ${isCurrent ? '<span class="text-xs px-2 py-0.5 rounded-full tint-primary">当前所在</span>' : ''}
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${sel.sub}</p>
+            </div>
+            ${!isCurrent ? `
+              <button id="btn-travel-selected" class="min-h-[42px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">
+                ${canTravelDirect ? '启程前往' : '快速传送'}
+              </button>
+            ` : `
+              <button id="btn-enter-current" class="min-h-[42px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">
+                开始互动
+              </button>
+            `}
+          </div>
+          <p class="text-sm leading-relaxed text-[var(--foreground)]/90">${sel.desc}</p>
+          <div class="flex flex-wrap gap-1.5 text-xs">
+            ${sel.npcs.map(n => `<button type="button" data-map-npc="${n.id}" class="map-npc-chip px-2.5 py-1 rounded-lg tint-primary font-medium">👤 ${n.name}（${n.role}） · 对话</button>`).join('')}
+            ${sel.encounters.length ? `<span class="px-2 py-1 rounded-lg tint-muted">⚔️ 出没：${sel.encounters.map(m => MONSTERS[m].name).join('、')}</span>` : '<span class="px-2 py-1 rounded-lg tint-success">和平安全区</span>'}
+          </div>
+        </div>
+
+        <!-- Quick Location Strip (easy one-thumb mobile switching) -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          ${Object.values(LOCATIONS).map(loc => `
+            <button data-pick-loc="${loc.id}" class="pick-loc-btn min-h-[48px] px-3 py-2 rounded-xl text-left border transition ${loc.id === selId ? 'border-[var(--primary)] bg-[var(--card)]' : 'border-[var(--border)] bg-[var(--content)]'}">
+              <div class="text-xs font-semibold truncate flex items-center justify-between gap-1">
+                <span>${loc.name}</span>
+                ${loc.id === state.location ? '<span class="text-[var(--primary)]">●</span>' : ''}
+              </div>
+              <div class="text-xs text-[var(--muted-foreground)] truncate mt-0.5">${loc.danger}</div>
+            </button>
+          `).join('')}
+        </div>
+      `;
+
+      el.querySelectorAll('.map-node, .pick-loc-btn').forEach(node => {
+        node.addEventListener('click', () => {
+          state.selectedMapNode = node.dataset.loc || node.dataset.pickLoc;
+          haptic(8);
+          renderWorld();
+        });
+      });
+
+      el.querySelectorAll('.map-npc-chip').forEach(chip => {
+        chip.addEventListener('click', () => {
+          const npcId = chip.dataset.mapNpc;
+          if (selId !== state.location) {
+            travelTo(selId);
+          }
+          state.advSub = 'scene';
+          state.activeNpc = npcId;
+          state.npcReply = null;
+          switchTab('adventure');
+          setTimeout(() => document.getElementById('inline-npc-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 120);
+        });
+      });
+
+      const goAdv = () => switchTab('adventure');
+      document.getElementById('btn-go-adv-quick')?.addEventListener('click', goAdv);
+      document.getElementById('btn-enter-current')?.addEventListener('click', goAdv);
+      document.getElementById('btn-travel-selected')?.addEventListener('click', () => {
+        travelTo(selId);
+      });
+    }
+
+    function travelTo(locId) {
+      if (!LOCATIONS[locId] || state.location === locId) return;
+      if (state.combat) {
+        toast('战斗中无法直接旅行，请先击败敌人或尝试逃跑！', 'warning');
+        switchTab('adventure');
+        return;
+      }
+      const target = LOCATIONS[locId];
+      state.location = locId;
+      state.selectedMapNode = locId;
+      state.activeNpc = null;
+      state.npcReply = null;
+      if (!state.visited.includes(locId)) {
+        state.visited.push(locId);
+        gainXP(25);
+        addLog({ type: 'success', title: `发现新地点：${target.name}`, text: `你首次踏足【${target.name}】，获得 25 探索经验值！` });
+      }
+      advanceTime(1);
+
+      // Travel encounter chance in dangerous regions
+      let triggered = false;
+      if (target.encounters.length > 0 && Math.random() < 0.34) {
+        const mId = target.encounters[Math.floor(Math.random() * target.encounters.length)];
+        startCombat(mId, true);
+        triggered = true;
+      } else {
+        addLog({ type: 'story', title: `抵达 · ${target.name}`, text: `${target.desc}` });
+        toast(`已抵达 ${target.name}`, 'primary');
+      }
+      state.advSub = 'scene';
+      saveState();
+      switchTab('adventure');
+      if (triggered) toast('旅途中遭遇了敌袭！', 'warning');
+    }
+
+    /* =========================================================
+       8. TAB 2: FREE INTERACTION ADVENTURE & COMBAT ENGINE
+       ========================================================= */
+    function renderAdventure() {
+      const el = document.getElementById('tab-adventure');
+      const loc = LOCATIONS[state.location];
+      const spellSlotsHtml = CLASSES[state.char.cls].isCaster ? [1,2,3].filter(lv => (state.char.slotMax[lv] || 0) > 0).map(lv => {
+        const cur = state.char.slots[lv] || 0;
+        const mx = state.char.slotMax[lv] || 0;
+        return `<span class="text-xs px-2 py-0.5 rounded-lg tint-muted font-mono">${lv}环 ${'●'.repeat(cur)}${'○'.repeat(Math.max(0, mx - cur))}</span>`;
+      }).join('') : `<span class="text-xs px-2 py-0.5 rounded-lg tint-muted">${CLASSES[state.char.cls].name} · 物理职业</span>`;
+
+      // Combat Banner if active
+      let combatHtml = '';
+      if (state.combat) {
+        const m = state.combat;
+        const pct = Math.max(0, Math.round((m.hp / m.maxHp) * 100));
+        combatHtml = `
+          <div id="combat-card" class="soft-card rounded-2xl p-4 space-y-3 border-[var(--error)]" style="border-color: color-mix(in srgb, var(--error) 45%, var(--border))">
+            <div class="flex items-center justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-xs px-2 py-0.5 rounded-full tint-error font-semibold">战斗中 · 第${m.round}轮</span>
+                  <span class="text-xs text-[var(--muted-foreground)] font-mono">AC ${m.ac}</span>
+                </div>
+                <h2 class="text-lg font-bold mt-1">${m.name}</h2>
+              </div>
+              <div class="text-right">
+                <div class="text-xs text-[var(--muted-foreground)]">敌方生命</div>
+                <div class="text-base font-bold font-mono tabular-nums text-[var(--error)]">${m.hp}/${m.maxHp}</div>
+              </div>
+            </div>
+            <div class="w-full h-2.5 rounded-full overflow-hidden bg-[var(--content)] border border-[var(--border)]">
+              <div class="h-full bg-[var(--error)] transition-all duration-300" style="width:${pct}%"></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">
+              ${m.stunned ? '💤 目标正处于眩晕/沉睡状态，本回合无法反击！' : `⚠️ 敌人意图：准备使用【${m.atkName}】(${m.dmg}) 攻击你！`}
+              ${m.weak ? ` · 弱点提示：${m.weak}` : ''}
+            </p>
+            <div class="grid grid-cols-2 gap-2">
+              <button id="cbt-attack" class="min-h-[44px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">
+                ⚔️ ${CLASSES[state.char.cls].weapon.name} (${CLASSES[state.char.cls].weapon.dice})
+              </button>
+              <button id="cbt-spell" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">
+                ✨ 施放法术
+              </button>
+              <button id="cbt-dodge" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium">
+                🛡️ 闪避防御 (+4 AC)
+              </button>
+              <button id="cbt-potion" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium">
+                🧪 使用药水 (${(state.char.inventory.find(i => i.id === 'potion')?.qty || 0) + (state.char.inventory.find(i => i.id === 'hi_potion')?.qty || 0)})
+              </button>
+              <button id="cbt-talk" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium">
+                🗣️ 威吓/交涉
+              </button>
+              <button id="cbt-flee" class="min-h-[44px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium text-[var(--muted-foreground)]">
+                🏃 撤离逃跑
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      // Emergency revive if 0 HP
+      const downedHtml = state.char.hp <= 0 ? `
+        <div class="soft-card rounded-2xl p-4 tint-error space-y-2">
+          <div class="font-bold text-sm">你已倒地濒死！</div>
+          <p class="text-xs">按 D&D 规则此时需进行死亡豁免。在本世界你可呼叫酒馆救助并恢复状态。</p>
+          <button id="btn-revive" class="min-h-[42px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">接受紧急救助（返回银月酒馆）</button>
+        </div>
+      ` : '';
+
+      // Subview switcher (Scene / Log)
+      const subBar = `
+        <div class="flex gap-1.5 bg-[var(--content)] p-1 rounded-xl border border-[var(--border)]">
+          <button data-advsub="scene" class="advsub-btn flex-1 min-h-[38px] rounded-lg text-xs font-semibold ${state.advSub === 'scene' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]'}">当前场景互动</button>
+          <button data-advsub="log" class="advsub-btn flex-1 min-h-[38px] rounded-lg text-xs font-semibold ${state.advSub === 'log' ? 'bg-[var(--card)] text-[var(--foreground)] shadow-sm' : 'text-[var(--muted-foreground)]'}">冒险日志 (${state.log.length})</button>
+        </div>
+      `;
+
+      // Scene content
+      let sceneHtml = '';
+      if (state.advSub === 'scene') {
+        sceneHtml = `
+          ${loc.npcs.length ? `
+            <div class="soft-card rounded-2xl p-3.5 space-y-2.5">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">附近人物（点击直接展开对话）</div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                ${loc.npcs.map(n => {
+                  const isOpen = state.activeNpc === n.id;
+                  return `
+                  <button type="button" data-npc="${n.id}" class="npc-talk-btn min-h-[52px] p-2.5 rounded-xl bg-[var(--content)] border ${isOpen ? 'border-[var(--primary)] tint-primary' : 'border-[var(--border)]'} flex items-center gap-2.5 text-left hover:border-[var(--primary)]">
+                    <span class="w-9 h-9 rounded-full tint-primary flex items-center justify-center font-bold text-sm shrink-0">${n.icon}</span>
+                    <div class="min-w-0 flex-1">
+                      <div class="text-sm font-semibold truncate text-[var(--foreground)]">${n.name}</div>
+                      <div class="text-xs text-[var(--muted-foreground)] truncate">${n.role} · ${isOpen ? '正在交谈' : '点击互动'}</div>
+                    </div>
+                    <span class="text-xs text-[var(--primary)] font-semibold shrink-0">${isOpen ? '收起 ▾' : '对话 ›'}</span>
+                  </button>
+                  `;
+                }).join('')}
+              </div>
+              ${renderInlineNpcPanel(loc)}
+            </div>
+          ` : ''}
+
+          <div class="soft-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="text-xs font-semibold text-[var(--muted-foreground)]">场景互动行动</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${loc.actions.map(act => `
+                <button data-act="${act.id}" class="loc-act-btn min-h-[52px] p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-left hover:border-[var(--primary)]">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="text-sm font-semibold">${act.label}</span>
+                    ${act.skill ? `<span class="text-xs px-1.5 py-0.5 rounded-md tint-muted shrink-0">${SKILLS.find(s=>s.id===act.skill).name} DC${act.dc}</span>` : ''}
+                  </div>
+                  ${act.desc ? `<div class="text-xs text-[var(--muted-foreground)] mt-0.5">${act.desc}</div>` : ''}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Latest 3 Log Entries Preview -->
+          <div class="soft-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">最新动态</span>
+              <button id="btn-see-all-log" class="text-xs text-[var(--link)] font-medium">查看全部 ›</button>
+            </div>
+            <div class="space-y-2">
+              ${state.log.slice(0, 3).map(renderLogItem).join('')}
+            </div>
+          </div>
+        `;
+      } else {
+        sceneHtml = `
+          <div class="soft-card rounded-2xl p-3.5 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-semibold text-[var(--muted-foreground)]">完整冒险编年史</span>
+              <button id="btn-clear-log" class="text-xs text-[var(--muted-foreground)] hover:text-[var(--error)]">清空记录</button>
+            </div>
+            <div class="space-y-2.5">
+              ${state.log.map(renderLogItem).join('') || '<p class="text-xs text-[var(--muted-foreground)] text-center py-6">暂无记录，快输入一个自由行动开始冒险吧！</p>'}
+            </div>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <!-- Location Header Card -->
+        <div class="soft-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-start justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h1 class="text-lg font-bold">${loc.name}</h1>
+                <span class="text-xs px-2 py-0.5 rounded-full tint-muted">${TIMES_OF_DAY[state.timeIdx]} · ${state.weather}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${loc.sub} · 危险度：${loc.danger}</p>
+            </div>
+            <button id="btn-open-map" class="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-medium shrink-0">切换地点</button>
+          </div>
+          <p class="text-sm leading-relaxed text-[var(--foreground)]/92">${loc.desc}</p>
+          <div class="flex flex-wrap items-center gap-1.5 pt-1">
+            ${spellSlotsHtml}
+            <span class="text-xs px-2 py-0.5 rounded-lg tint-muted font-mono">🪙 ${state.char.gold}</span>
+            <span class="text-xs px-2 py-0.5 rounded-lg tint-muted font-mono">XP ${state.char.xp}/${state.char.xpNext}</span>
+          </div>
+        </div>
+
+        ${downedHtml}
+        ${combatHtml}
+
+        <!-- Free Action DM Prompt Bar -->
+        <div class="soft-card rounded-2xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <label for="free-action-input" class="text-xs font-semibold text-[var(--primary)]">自由行动指令（DM 规则判定）</label>
+            <button id="btn-quick-cast-modal" class="text-xs text-[var(--link)] font-medium">法术快捷栏 ✨</button>
+          </div>
+          <form id="free-action-form" class="flex gap-2">
+            <input id="free-action-input" type="text" placeholder="输入行动，如：搜索暗门 / 用火球术" class="flex-1 min-w-0 min-h-[44px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm text-[var(--foreground)] placeholder:text-[var(--placeholder)] focus:outline-none focus:border-[var(--primary)]" />
+            <button type="submit" class="min-h-[44px] px-4 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-semibold shrink-0">执行</button>
+          </form>
+          <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+            ${['环顾四周寻找线索', '施放侦测魔法', '偷听周围谈话', '原地短休恢复', '搜刮地面宝物'].map(q => `
+              <button type="button" data-quick-cmd="${q}" class="quick-cmd-chip shrink-0 text-xs px-2.5 py-1.5 rounded-full bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)] hover:text-[var(--foreground)]">${q}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        ${subBar}
+        ${sceneHtml}
+      `;
+
+      // Wire events
+      document.getElementById('btn-open-map')?.addEventListener('click', () => switchTab('world'));
+      document.getElementById('btn-quick-cast-modal')?.addEventListener('click', openSpellCastModal);
+      document.getElementById('btn-see-all-log')?.addEventListener('click', () => { state.advSub = 'log'; renderAdventure(); });
+      document.getElementById('btn-clear-log')?.addEventListener('click', () => {
+        state.log = [{ id: Date.now(), type: 'story', title: '新的篇章', text: `你站在【${loc.name}】，继续书写你的传奇。` }];
+        saveState();
+        renderAdventure();
+      });
+
+      document.getElementById('btn-revive')?.addEventListener('click', () => {
+        state.combat = null;
+        state.location = 'tavern';
+        state.selectedMapNode = 'tavern';
+        state.char.hp = Math.max(4, Math.ceil(state.char.maxHp * 0.6));
+        state.char.gold = Math.max(0, state.char.gold - 10);
+        addLog({ type: 'story', title: '获救苏醒', text: '热心的旅人将你抬回了银月酒馆。你苏醒过来，恢复了体力（扣除10金币药费，若不足则免费救助）。' });
+        sfxHeal();
+        saveState();
+        renderAdventure();
+        updateHUD();
+      });
+
+      el.querySelectorAll('.advsub-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.advSub = b.dataset.advsub;
+          renderAdventure();
+        });
+      });
+
+      document.getElementById('free-action-form')?.addEventListener('submit', e => {
+        e.preventDefault();
+        const input = document.getElementById('free-action-input');
+        const text = input.value.trim();
+        if (!text) return;
+        input.value = '';
+        handleFreeAction(text);
+      });
+
+      el.querySelectorAll('.quick-cmd-chip').forEach(c => {
+        c.addEventListener('click', () => handleFreeAction(c.dataset.quickCmd));
+      });
+
+      el.querySelectorAll('.npc-talk-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const npcId = b.dataset.npc;
+          if (state.activeNpc === npcId) {
+            state.activeNpc = null;
+            state.npcReply = null;
+            saveState();
+            renderAdventure();
+          } else {
+            openNpcDialogue(npcId);
+          }
+        });
+      });
+
+      el.querySelector('#btn-close-inline-npc')?.addEventListener('click', () => {
+        state.activeNpc = null;
+        state.npcReply = null;
+        saveState();
+        renderAdventure();
+      });
+
+      el.querySelectorAll('.inline-npc-opt').forEach(b => {
+        b.addEventListener('click', () => {
+          handleNpcOption(state.activeNpc, Number(b.dataset.opt));
+        });
+      });
+
+      el.querySelectorAll('.loc-act-btn').forEach(b => {
+        b.addEventListener('click', () => handleLocationAction(b.dataset.act));
+      });
+
+      // Combat buttons
+      if (state.combat) {
+        document.getElementById('cbt-attack')?.addEventListener('click', combatWeaponAttack);
+        document.getElementById('cbt-spell')?.addEventListener('click', openSpellCastModal);
+        document.getElementById('cbt-dodge')?.addEventListener('click', combatDodge);
+        document.getElementById('cbt-potion')?.addEventListener('click', combatUsePotion);
+        document.getElementById('cbt-talk')?.addEventListener('click', combatNegotiate);
+        document.getElementById('cbt-flee')?.addEventListener('click', combatFlee);
+      }
+    }
+
+    function renderLogItem(item) {
+      const styleMap = {
+        success: 'tint-success',
+        error: 'tint-error',
+        warning: 'tint-warning',
+        spell: 'tint-primary',
+        story: 'tint-muted'
+      };
+      const cls = styleMap[item.type] || 'tint-muted';
+      return `
+        <article class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-1">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-md ${cls}">${esc(item.title)}</span>
+            ${item.time ? `<span class="text-xs text-[var(--muted-foreground)] font-mono">${esc(item.time)}</span>` : ''}
+          </div>
+          ${item.rollText ? `<div class="text-xs font-mono text-[var(--muted-foreground)]">${esc(item.rollText)}</div>` : ''}
+          <p class="text-sm leading-relaxed">${esc(item.text)}</p>
+        </article>
+      `;
+    }
+
+    /* =========================================================
+       9. LOCATION ACTIONS, SHOPS & NPC DIALOGUES
+       ========================================================= */
+    function handleLocationAction(actId) {
+      const loc = LOCATIONS[state.location];
+      const act = loc.actions.find(a => a.id === actId);
+      if (!act) return;
+
+      if (act.type === 'shop') {
+        openShopModal(loc.name, act.items);
+        return;
+      }
+      if (act.type === 'rest_inn') {
+        if (state.char.gold < act.cost) {
+          toast('金币不足！可尝试表演赚取金币或进行免费短休。', 'warning');
+          return;
+        }
+        state.char.gold -= act.cost;
+        doLongRest('你在银月酒馆松软的羽绒床上安心睡了一觉，费用 10 金币。');
+        return;
+      }
+      if (act.type === 'short_rest') {
+        doShortRest();
+        return;
+      }
+      if (act.type === 'encounter') {
+        const mId = act.pool[Math.floor(Math.random() * act.pool.length)];
+        startCombat(mId, false);
+        return;
+      }
+
+      // Skill check actions!
+      const sk = SKILLS.find(s => s.id === act.skill);
+      const bonus = getSkillBonus(act.skill);
+      const roll = rollD20(bonus);
+      const success = roll.isCrit || (!roll.isFumble && roll.total >= act.dc);
+      sfxDice(roll.isCrit, roll.isFumble);
+      recordDiceHistory(`${sk.name}检定`, `d20(${roll.raw})${fmtMod(bonus)} vs DC${act.dc}`, roll.total, roll.isCrit ? '大成功' : roll.isFumble ? '大失败' : success ? '成功' : '失败');
+      advanceTime(1);
+
+      const rollText = `掷骰：1d20(${roll.raw}) ${fmtMod(bonus)} = ${roll.total} vs DC ${act.dc}${roll.isCrit ? ' 【大成功！】' : roll.isFumble ? ' 【大失败！】' : ''}`;
+      let text = '';
+
+      if (success) {
+        if (act.id === 'board') {
+          const rewardG = 12 + (roll.isCrit ? 15 : 0);
+          state.char.gold += rewardG;
+          gainXP(20);
+          text = `你在公告板背面发现了赏金猎人留下的小悬赏单，顺手揭下并获得了 ${rewardG} 金币情报费与 20 XP。`;
+        } else if (act.id === 'perform') {
+          const earned = (roll.isCrit ? 28 : 14) + Math.max(0, getMod(state.char.stats.cha)) * 2;
+          state.char.gold += earned;
+          gainXP(25);
+          text = `你的演出博得满堂喝彩！酒客们纷纷扔来金币，赚得 ${earned} 金币与 25 XP。`;
+        } else if (act.id === 'library') {
+          gainXP(roll.isCrit ? 60 : 35);
+          if (roll.isCrit) addItem('mana_crystal', 1);
+          text = `你在古籍中读懂了魔网共振的奥秘！获得 ${roll.isCrit ? 60 : 35} XP${roll.isCrit ? '，还意外获赠 1 枚法力水晶' : ''}。`;
+        } else if (act.id === 'secret_shelf') {
+          addItem('fire_scroll', 1);
+          gainXP(40);
+          text = '手指轻按暗格，书架缓缓移开！你发现了一张珍贵的【火球术卷轴】！';
+        } else if (act.id === 'hollow') {
+          if (!state.flags.found_badge) {
+            state.flags.found_badge = true;
+            addItem('star_badge', 1);
+            state.char.gold += 80;
+            completeQuest('q_badge');
+            gainXP(120);
+            text = '你在雷击橡树的苔藓深处摸到了散发银辉的【星辉徽章】！任务《失落的星辉徽章》完成，获得 80 金币与 120 XP！';
+          } else {
+            const g = 18;
+            state.char.gold += g;
+            text = `徽章已取走，不过你在树根旁又找到了 ${g} 枚松鼠藏起来的亮晶晶金币。`;
+          }
+        } else if (act.id === 'forage') {
+          addItem('potion', 1);
+          gainXP(20);
+          text = '你采集到新鲜的月光草并调制出一瓶【治疗药水】！';
+        } else if (act.id === 'alley') {
+          const g = roll.isCrit ? 40 : 22;
+          state.char.gold += g;
+          if (roll.isCrit) addItem('hi_potion', 1);
+          gainXP(30);
+          text = `你悄无声息地绕过巡逻，在废弃货箱里收获了 ${g} 金币${roll.isCrit ? '与一瓶高效治疗药水' : ''}。`;
+        } else if (act.id === 'crystal') {
+          if (!state.flags.mine_solved) {
+            state.flags.mine_solved = true;
+            state.char.gold += 75;
+            completeQuest('q_mine');
+            gainXP(140);
+            text = '你以魔力共鸣平息了晶簇中的死灵低语！任务《矿坑深处的低语》完成，铁须感激地赠予你 75 金币与 140 XP！';
+          } else {
+            addItem('mana_crystal', 1);
+            text = '晶簇如今平静而纯净，你析取了一枚【法力水晶】。';
+          }
+        } else if (act.id === 'dig') {
+          const g = roll.isCrit ? 45 : 26;
+          state.char.gold += g;
+          gainXP(25);
+          text = `你挖出了一块成色极佳的秘银原矿，折算价值 ${g} 金币！`;
+        } else if (act.id === 'altar') {
+          if (!state.flags.found_tome) {
+            state.flags.found_tome = true;
+            addItem('forbidden_tome', 1);
+            gainXP(90);
+            text = '冰霜在奥术吟唱中碎裂！你成功取出《上古禁书》，快带回【苍穹学院】交给莫德凯大法师吧！';
+          } else {
+            gainXP(35);
+            text = '祭坛残留的符文为你洗礼，你领悟了 35 XP。';
+          }
+        } else if (act.id === 'search_ruin') {
+          addItem('hi_potion', 1);
+          state.char.gold += 35;
+          gainXP(35);
+          text = '你在倒塌的拱柱下发现了一只古代行囊：35 金币与 1 瓶【高效治疗药水】！';
+        } else if (act.id === 'dragon_hoard') {
+          state.char.gold += 100;
+          addItem('frost_amulet', 1);
+          gainXP(110);
+          text = '你如幽影般掠过沉睡的红龙鼻尖，抓起 100 金币与一枚【霜纹护符】安全退走！';
+        } else if (act.id === 'ember_pray') {
+          state.char.hp = state.char.maxHp;
+          state.char.slots = { ...state.char.slotMax };
+          gainXP(50);
+          sfxHeal();
+          text = '星辉余烬照耀全身，你的生命与全部法术位奇迹般完全恢复！';
+        }
+        addLog({ type: 'success', title: `${act.label} · 成功`, rollText, text });
+        toast(`${sk.name}检定成功 (${roll.total})`, 'success');
+      } else {
+        if (act.id === 'dragon_hoard') {
+          addLog({ type: 'error', title: `${act.label} · 惊醒红龙！`, rollText, text: '你踩碎了一枚金币，清脆的响声瞬间惊醒了火山塔顶的【赤红幼龙】！' });
+          startCombat('dragon', false);
+          return;
+        }
+        if (loc.encounters.length && (roll.isFumble || Math.random() < 0.45)) {
+          const mId = loc.encounters[Math.floor(Math.random() * loc.encounters.length)];
+          addLog({ type: 'warning', title: `${act.label} · 失败并触发敌袭`, rollText, text: `行动失误弄出了不小动静，引来了【${MONSTERS[mId].name}】！` });
+          startCombat(mId, false);
+          return;
+        }
+        if (roll.isFumble) {
+          changeHP(-2);
+          text = '你在手忙脚乱中不小心擦伤了自己（HP -2），好在没有酿成大祸。';
+        } else {
+          text = '这次尝试没能达到预期效果，或许可以换个方式、借助法术或提升属性后再来试试。';
+        }
+        addLog({ type: 'warning', title: `${act.label} · 失败`, rollText, text });
+        toast(`${sk.name}检定失败 (${roll.total})`, 'warning');
+      }
+
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function openShopModal(locName, itemIds) {
+      const html = `
+        <div class="flex items-center justify-between px-3 py-2 rounded-xl tint-muted text-xs">
+          <span>当前持有金币</span>
+          <span class="font-bold font-mono text-sm text-[var(--foreground)]">🪙 ${state.char.gold}</span>
+        </div>
+        <div class="space-y-2">
+          ${itemIds.map(id => {
+            const it = ITEMS[id];
+            const owned = state.char.inventory.find(x => x.id === id)?.qty || 0;
+            return `
+              <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="font-semibold text-sm">${it.name} ${owned ? `<span class="text-xs text-[var(--muted-foreground)] font-normal">(持有${owned})</span>` : ''}</div>
+                  <div class="text-xs text-[var(--muted-foreground)]">${it.effectDesc}</div>
+                </div>
+                <button data-buy="${id}" class="buy-btn min-h-[38px] px-3 rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0 disabled:opacity-40" ${state.char.gold < it.price ? 'disabled' : ''}>
+                  购买 ${it.price}G
+                </button>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openModal(`${locName} · 交易补给`, html, (body) => {
+        body.querySelectorAll('.buy-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const it = ITEMS[b.dataset.buy];
+            if (state.char.gold < it.price) return;
+            state.char.gold -= it.price;
+            addItem(it.id, 1);
+            addLog({ type: 'story', title: `购买物品`, text: `你花费 ${it.price} 金币购买了【${it.name}】。` });
+            toast(`已购买 ${it.name}`, 'success');
+            sfxHeal();
+            saveState();
+            updateHUD();
+            renderAdventure();
+            openShopModal(locName, itemIds);
+          });
+        });
+      });
+    }
+
+    function renderInlineNpcPanel(loc) {
+      if (!state.activeNpc) return '';
+      const npc = loc.npcs.find(n => n.id === state.activeNpc);
+      if (!npc) return '';
+      const reply = state.npcReply && state.npcReply.npcId === npc.id ? state.npcReply : null;
+
+      return `
+        <div id="inline-npc-panel" class="mt-2 p-3 rounded-xl border border-[var(--primary)] bg-[var(--card, #fbf8f3)] space-y-2.5 fade-in-up">
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex items-start gap-2.5 min-w-0">
+              <span class="w-10 h-10 rounded-full tint-primary flex items-center justify-center font-bold text-base shrink-0">${npc.icon}</span>
+              <div class="min-w-0">
+                <div class="font-bold text-sm">与 ${npc.name} 对话 <span class="text-xs font-normal text-[var(--muted-foreground)]">· ${npc.role}</span></div>
+                <p class="text-sm mt-1 leading-relaxed text-[var(--foreground)]">${npc.greeting}</p>
+              </div>
+            </div>
+            <button type="button" id="btn-close-inline-npc" aria-label="收起对话" class="min-h-[34px] px-2.5 rounded-lg bg-[var(--content)] border border-[var(--border)] text-xs font-semibold shrink-0">收起</button>
+          </div>
+
+          ${reply ? `
+            <div class="p-3 rounded-xl ${reply.ok ? 'tint-success' : 'tint-warning'} space-y-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap text-xs font-bold">
+                <span>${esc(reply.title)}</span>
+                ${reply.rollText ? `<span class="font-mono font-normal">${esc(reply.rollText)}</span>` : ''}
+              </div>
+              <p class="text-sm leading-relaxed text-[var(--foreground)]">${esc(reply.text)}</p>
+            </div>
+          ` : ''}
+
+          <div class="space-y-2">
+            ${npc.options.map((opt, idx) => {
+              if (opt.reqItem) {
+                const has = hasItem(opt.reqItem);
+                return `
+                  <button type="button" data-opt="${idx}" class="inline-npc-opt w-full min-h-[46px] p-3 rounded-xl border border-[var(--primary)] tint-primary text-left text-sm font-semibold disabled:opacity-45" ${!has ? 'disabled' : ''}>
+                    📜 ${opt.label} ${has ? '（可交付）' : '（未持有）'}
+                  </button>
+                `;
+              }
+              const sk = SKILLS.find(s => s.id === opt.skill);
+              return `
+                <button type="button" data-opt="${idx}" class="inline-npc-opt w-full min-h-[46px] p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] text-left flex items-center justify-between gap-2">
+                  <span class="text-sm font-medium text-[var(--foreground)]">${opt.label}</span>
+                  <span class="text-xs px-2 py-0.5 rounded-md tint-muted shrink-0">${sk.name} DC${opt.dc}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function openNpcDialogue(npcId) {
+      const loc = LOCATIONS[state.location];
+      const npc = loc.npcs.find(n => n.id === npcId);
+      if (!npc) return;
+      state.advSub = 'scene';
+      state.activeNpc = npcId;
+      state.npcReply = null;
+      saveState();
+      renderAdventure();
+      setTimeout(() => document.getElementById('inline-npc-panel')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }), 60);
+    }
+
+    function handleNpcOption(npcId, optIdx) {
+      const loc = LOCATIONS[state.location];
+      const npc = loc.npcs.find(n => n.id === npcId);
+      if (!npc) return;
+      const opt = npc.options[optIdx];
+      if (!opt) return;
+
+      if (opt.reqItem) {
+        if (!removeItem(opt.reqItem, 1)) return;
+        if (opt.reward?.gold) state.char.gold += opt.reward.gold;
+        if (opt.reward?.item) addItem(opt.reward.item, 1);
+        if (opt.reward?.completeQuest) completeQuest(opt.reward.completeQuest);
+        if (opt.reward?.xp) gainXP(opt.reward.xp);
+        const msg = `你完成了委托并获得了丰厚报酬：${opt.reward.gold || 0} 金币、${opt.reward.xp || 0} XP 与稀有【霜纹护符】！`;
+        state.npcReply = { npcId, ok: true, title: `交付成功`, rollText: '', text: msg };
+        addLog({ type: 'success', title: `交付任务给 ${npc.name}`, text: msg });
+        saveState();
+        renderAdventure();
+        updateHUD();
+        return;
+      }
+
+      const sk = SKILLS.find(s => s.id === opt.skill);
+      const bonus = getSkillBonus(opt.skill);
+      const roll = rollD20(bonus);
+      const ok = roll.isCrit || (!roll.isFumble && roll.total >= opt.dc);
+      sfxDice(roll.isCrit, roll.isFumble);
+      recordDiceHistory(`对话·${sk.name}`, `d20(${roll.raw})${fmtMod(bonus)} vs DC${opt.dc}`, roll.total, ok ? '成功' : '失败');
+
+      const rollText = `检定：${sk.name} 1d20(${roll.raw})${fmtMod(bonus)} = ${roll.total} vs DC ${opt.dc}`;
+      let extra = '';
+      let bodyText = ok ? opt.success : opt.fail;
+      if (ok && opt.reward) {
+        if (opt.reward.gold) { state.char.gold += opt.reward.gold; extra += ` (+${opt.reward.gold}G)`; }
+        if (opt.reward.xp) { gainXP(opt.reward.xp); extra += ` (+${opt.reward.xp}XP)`; }
+        if (opt.reward.item) {
+          if (opt.reward.questFlag && state.flags[opt.reward.questFlag]) {
+            state.char.gold += 15;
+            bodyText = `${npc.name}笑着拍了拍你的肩：「你早已寻回了那件宝物！这 15 金币算我答谢你帮忙巡逻林道。」`;
+            extra += ' (+15G)';
+          } else {
+            addItem(opt.reward.item, 1);
+            extra += ` (获得 ${ITEMS[opt.reward.item].name})`;
+            if (opt.reward.questFlag === 'found_badge') {
+              state.flags.found_badge = true;
+              state.char.gold += 80;
+              completeQuest('q_badge');
+              gainXP(80);
+              extra += ' (+80G +80XP)';
+            }
+          }
+        }
+      }
+
+      state.npcReply = { npcId, ok, title: `${sk.name} · ${ok ? '交涉成功' : '交涉失败'}`, rollText, text: bodyText + extra };
+      addLog({ type: ok ? 'success' : 'warning', title: `${npc.name} · ${ok ? '交涉成功' : '交涉失败'}`, rollText, text: bodyText + extra });
+      toast(ok ? `${sk.name}成功 ${roll.total}` : `${sk.name}未通过 ${roll.total}`, ok ? 'success' : 'warning');
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function doShortRest() {
+      const cls = CLASSES[state.char.cls];
+      const heal = rollExpr(`1d${cls.hitDie}+${Math.max(1, getMod(state.char.stats.con))}`);
+      changeHP(heal.total);
+      const slot = restoreOneSlot();
+      advanceTime(1);
+      sfxHeal();
+      addLog({ type: 'success', title: '短休完成', rollText: `生命骰回复：${heal.expr} = +${heal.total} HP`, text: `你花了一小时整理装备并喘息片刻，恢复了 ${heal.total} HP${slot ? ` 与 1 个 ${slot}环法术位` : ''}。` });
+      toast(`短休：+${heal.total} HP${slot ? ' · 恢复1法术位' : ''}`, 'success');
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function doLongRest(customText) {
+      state.char.hp = state.char.maxHp;
+      state.char.slots = { ...state.char.slotMax };
+      state.char.tempAcBonus = 0;
+      advanceTime(2);
+      sfxHeal();
+      addLog({ type: 'success', title: '长休完成', text: customText || '经过一整夜的深度休整，你的生命值与全部法术位已完全恢复！' });
+      toast('长休完成：HP 与法术位全满！', 'success');
+      saveState();
+      renderCurrentTab();
+      updateHUD();
+    }
+
+    /* =========================================================
+       10. FREE-TEXT DM ENGINE (Rule-Aware Action Parser)
+       ========================================================= */
+    function handleFreeAction(rawText) {
+      const text = rawText.trim();
+      if (!text) return;
+
+      // 1. Travel command ("去苍穹学院" / "前往森林")
+      const locMatch = Object.values(LOCATIONS).find(l =>
+        (text.includes('去') || text.includes('前往') || text.includes('走') || text.includes('回')) &&
+        (text.includes(l.name) || text.includes(l.name.slice(2)))
+      );
+      if (locMatch && locMatch.id !== state.location) {
+        travelTo(locMatch.id);
+        return;
+      }
+
+      // 2. Rest command
+      if (/长休|睡觉|过夜|住店|睡一觉/.test(text)) {
+        doLongRest('你找了一处相对安全的角落搭起营地，度过了平静的一夜。HP 与法术位全满！');
+        return;
+      }
+      if (/短休|休息|喘口气|打坐|冥想/.test(text)) {
+        doShortRest();
+        return;
+      }
+
+      // 3. Spell casting detection ("用火球术..." / "施放隐形术")
+      const spMatch = SPELLS.find(sp => text.includes(sp.name) || (sp.name.length >= 3 && text.includes(sp.name.slice(0, 2))));
+      if (spMatch && /用|放|施|吟|念|砸|烧|照|治|隐|飞|雷|火|冰|魅/.test(text)) {
+        executeSpell(spMatch, false, text);
+        return;
+      }
+
+      // 4. Potion / heal
+      if (/喝药|药水|吃药|治疗/.test(text)) {
+        useInventoryItem(hasItem('potion') ? 'potion' : hasItem('hi_potion') ? 'hi_potion' : null);
+        return;
+      }
+
+      // 5. Combat attack intent
+      if (/攻击|砍|刺|杀|打|挑战|偷袭|干掉/.test(text)) {
+        if (state.combat) {
+          combatWeaponAttack();
+        } else {
+          const loc = LOCATIONS[state.location];
+          if (loc.encounters.length) {
+            startCombat(loc.encounters[0], false);
+          } else {
+            const roll = rollD20(getMod(state.char.stats.cha));
+            addLog({ type: 'warning', title: '守卫劝阻', rollText: `自由行动：“${text}”`, text: `这里属于和平安全区，你刚摆出架势就被热情但严肃的巡逻守卫制止了。想战斗可前往【低语森林】、【灰石矿坑】或【法典-图鉴】发起遭遇战！` });
+            toast('当前为安全区，无法攻击无辜居民', 'warning');
+            saveState();
+            renderAdventure();
+          }
+        }
+        return;
+      }
+
+      // 6. Infer best D&D skill for ANY creative free-form action
+      let skillId = 'investigation';
+      let dc = 12;
+      if (/看|观察|环顾|听|察觉|望|注意/.test(text)) { skillId = 'perception'; dc = 11; }
+      else if (/查|搜|找|翻|暗门|线索|研究|读|书/.test(text)) { skillId = 'investigation'; dc = 12; }
+      else if (/魔法|符文|奥术|阵法|感应|魔力|能量/.test(text)) { skillId = 'arcana'; dc = 12; }
+      else if (/偷|摸|开锁|撬|扒|藏|悄悄|潜行|躲/.test(text)) { skillId = /潜行|躲|悄悄/.test(text) ? 'stealth' : 'sleight'; dc = 13; }
+      else if (/说|问|聊|交涉|说服|讨价|讲价|买通|搭讪/.test(text)) { skillId = 'persuasion'; dc = 12; }
+      else if (/骗|忽悠|伪装|撒谎|演戏/.test(text)) { skillId = 'deception'; dc = 13; }
+      else if (/吓|威胁|吼|咆哮|瞪/.test(text)) { skillId = 'intimidation'; dc = 12; }
+      else if (/唱|弹|跳|吹|讲故事|表演|画/.test(text)) { skillId = 'performance'; dc = 12; }
+      else if (/爬|跃|举|推|拉|砸|劈|跑|游/.test(text)) { skillId = 'athletics'; dc = 12; }
+      else if (/翻滚|平衡|空翻|闪|轻功/.test(text)) { skillId = 'acrobatics'; dc = 12; }
+      else if (/草药|动物|树|花|自然|追踪/.test(text)) { skillId = 'nature'; dc = 11; }
+      else if (/祈祷|神|祭坛|祝福|信仰/.test(text)) { skillId = 'religion'; dc = 12; }
+      else if (/历史|传说|古老|石碑/.test(text)) { skillId = 'history'; dc = 12; }
+
+      const sk = SKILLS.find(s => s.id === skillId);
+      const bonus = getSkillBonus(skillId);
+      const roll = rollD20(bonus);
+      const ok = roll.isCrit || (!roll.isFumble && roll.total >= dc);
+      sfxDice(roll.isCrit, roll.isFumble);
+      recordDiceHistory(`自由·${sk.name}`, `d20(${roll.raw})${fmtMod(bonus)} vs DC${dc}`, roll.total, roll.isCrit ? '大成功' : roll.isFumble ? '大失败' : ok ? '成功' : '失败');
+      advanceTime(1);
+
+      const rollText = `DM 判定：${sk.name} (${ABILITIES[sk.ability].label}) · 1d20(${roll.raw})${fmtMod(bonus)} = ${roll.total} vs DC ${dc}`;
+      let dmText = '';
+      let goldFound = 0;
+
+      if (roll.isCrit) {
+        goldFound = 20 + rollDie(15);
+        state.char.gold += goldFound;
+        gainXP(45);
+        dmText = `【自然 20 大成功！】你的「${text}」完成得宛如史诗画卷！周围的一切仿佛都在呼应你的意志，你不仅完美达成目标，还意外发现了 ${goldFound} 金币与 45 XP 奖励！`;
+      } else if (ok) {
+        goldFound = Math.random() < 0.65 ? rollDie(12) + 4 : 0;
+        if (goldFound) state.char.gold += goldFound;
+        gainXP(20);
+        dmText = `你尝试「${text}」，动作干脆利落！在【${LOCATIONS[state.location].name}】获得了令人满意的回应，习得 20 XP${goldFound ? `，并顺便收获了 ${goldFound} 金币` : ''}。`;
+      } else if (roll.isFumble) {
+        changeHP(-1);
+        dmText = `【自然 1 大失败！】你在尝试「${text}」时踩到了一颗松动的石子/弄翻了桌角，滑稽地踉跄了一下（HP -1），引来几声善意的哄笑。`;
+      } else {
+        dmText = `你尝试「${text}」，但差了一点火候未能彻底奏效。不过旅途本就是不断尝试的过程，不妨换个思路或用【角色】技能来提升优势。`;
+      }
+
+      addLog({ type: ok ? 'success' : 'warning', title: `自由行动 · ${sk.name}${ok ? '成功' : '失败'}`, rollText, text: dmText });
+      toast(roll.isCrit ? '自然20！大成功！' : ok ? `${sk.name}成功 (${roll.total})` : `${sk.name}未通过 (${roll.total})`, ok ? 'success' : 'warning');
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    /* =========================================================
+       11. SPELL CASTING SYSTEM
+       ========================================================= */
+    function openSpellCastModal() {
+      const available = SPELLS.filter(sp => state.char.spells.includes(sp.id) || sp.level === 0 || hasItem('fire_scroll') && sp.id === 'fireball');
+      const html = `
+        <div class="flex flex-wrap gap-1.5 text-xs">
+          ${[1,2,3].filter(lv => (state.char.slotMax[lv]||0) > 0).map(lv => `<span class="px-2 py-1 rounded-lg tint-muted font-mono">${lv}环法术位：${state.char.slots[lv]||0}/${state.char.slotMax[lv]||0}</span>`).join('') || '<span class="px-2 py-1 rounded-lg tint-muted">当前无可用法术位（仅可使用戏法或卷轴）</span>'}
+        </div>
+        <div class="space-y-2">
+          ${available.map(sp => {
+            const isScroll = sp.id === 'fireball' && hasItem('fire_scroll') && !hasAnySlot(3);
+            const canCast = sp.level === 0 || hasAnySlot(sp.level) || isScroll;
+            return `
+              <button data-cast="${sp.id}" data-is-scroll="${isScroll ? '1' : '0'}" class="cast-sp-btn w-full p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-left flex items-center justify-between gap-2 hover:border-[var(--primary)] disabled:opacity-45" ${!canCast ? 'disabled' : ''}>
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-bold text-sm">${sp.name}</span>
+                    <span class="text-xs px-1.5 py-0.5 rounded-md ${sp.level === 0 ? 'tint-muted' : 'tint-primary'}">${sp.level === 0 ? '戏法' : sp.level + '环'}</span>
+                    <span class="text-xs text-[var(--muted-foreground)]">${sp.school}</span>
+                  </div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5">${sp.damage ? `伤害 ${sp.damage}` : sp.heal ? `治疗 ${sp.heal}` : sp.acBonus ? `AC +${sp.acBonus}` : '奇效法术'}${isScroll ? ' · 使用卷轴' : ''}</div>
+                </div>
+                <span class="text-xs font-semibold text-[var(--primary)] shrink-0">施放</span>
+              </button>
+            `;
+          }).join('')}
+        </div>
+      `;
+      openModal('选择要施放的法术', html, (body) => {
+        body.querySelectorAll('.cast-sp-btn').forEach(b => {
+          b.addEventListener('click', () => {
+            const sp = SPELLS.find(x => x.id === b.dataset.cast);
+            const useScroll = b.dataset.isScroll === '1';
+            closeModal();
+            executeSpell(sp, useScroll);
+          });
+        });
+      });
+    }
+
+    function executeSpell(sp, useScroll = false, customActionText = '') {
+      if (!sp) return;
+      let usedSlot = 0;
+      if (useScroll || (sp.id === 'fireball' && hasItem('fire_scroll') && !hasAnySlot(3))) {
+        removeItem('fire_scroll', 1);
+      } else if (sp.level > 0) {
+        usedSlot = consumeSpellSlot(sp.level);
+        if (!usedSlot) {
+          toast(`没有足够的 ${sp.level} 环法术位！请先短休/长休或使用法力水晶。`, 'warning');
+          return;
+        }
+      }
+
+      sfxSpell();
+      const castMod = getMod(state.char.stats[CLASSES[state.char.cls].castAbility]);
+      const slotTag = sp.level === 0 ? '戏法(不耗槽)' : useScroll ? '卷轴施放' : `消耗 ${usedSlot}环位`;
+
+      // Healing spell
+      if (sp.heal) {
+        const res = rollExpr(sp.heal);
+        const amt = res.total + Math.max(0, castMod);
+        changeHP(amt);
+        sfxHeal();
+        addLog({ type: 'spell', title: `✨ 施放【${sp.name}】`, rollText: `${slotTag} · 治疗 ${res.expr}+${Math.max(0, castMod)} = +${amt} HP`, text: `温暖的光芒包裹了你，恢复 ${amt} 点生命值！` });
+        toast(`${sp.name}：+${amt} HP`, 'success');
+        if (state.combat) enemyTurn();
+        saveState();
+        renderAdventure();
+        updateHUD();
+        return;
+      }
+
+      // Shield / Haste AC buff
+      if (sp.acBonus) {
+        state.char.tempAcBonus = Math.max(state.char.tempAcBonus || 0, sp.acBonus);
+        addLog({ type: 'spell', title: `🛡️ 施放【${sp.name}】`, rollText: `${slotTag} · 护甲等级 AC 临时 +${sp.acBonus}`, text: `璀璨的奥术屏障环绕四周，你的护甲等级提升至 ${getAC()}！` });
+        toast(`${sp.name}：AC +${sp.acBonus}`, 'success');
+        saveState();
+        renderAdventure();
+        updateHUD();
+        return;
+      }
+
+      // Combat Damage Spell
+      if (sp.damage && state.combat) {
+        const m = state.combat;
+        const dmgRoll = rollExpr(sp.damage);
+        let hit = true;
+        let finalDmg = dmgRoll.total;
+        let note = '';
+
+        if (sp.saveOrAttack === 'attack') {
+          const atk = rollD20(castMod + getProfBonus());
+          hit = atk.isCrit || (!atk.isFumble && atk.total >= m.ac);
+          if (atk.isCrit) finalDmg = Math.round(dmgRoll.total * 1.5);
+          note = `法术攻击 1d20(${atk.raw})+${castMod + getProfBonus()}=${atk.total} vs AC${m.ac}${atk.isCrit ? ' 暴击！' : ''}`;
+        } else if (sp.saveOrAttack === 'save') {
+          const dc = 8 + getProfBonus() + castMod;
+          const save = rollD20(1);
+          const saved = save.total >= dc;
+          if (saved) finalDmg = Math.max(1, Math.floor(dmgRoll.total / 2));
+          note = `敌方豁免 ${save.total} vs DC${dc}（${saved ? '成功减半' : '失败全额'}）`;
+        } else {
+          note = '力场必中效果！';
+        }
+
+        if (sp.sleepEffect && m.hp <= 22) {
+          m.stunned = true;
+          note += ' · 目标陷入沉睡/眩晕！';
+        }
+
+        if (hit) {
+          m.hp = Math.max(0, m.hp - finalDmg);
+          sfxHit();
+          recordDiceHistory(`${sp.name}伤害`, `${dmgRoll.expr} [${dmgRoll.rolls.join(',')}]`, finalDmg, '法术命中');
+          addLog({ type: 'spell', title: `✨ 【${sp.name}】命中 ${m.name}`, rollText: `${slotTag} · ${note} · 造成 ${finalDmg} 伤害`, text: `${sp.desc}` });
+          toast(`${sp.name} 造成 ${finalDmg} 伤害！`, 'success');
+          if (m.hp <= 0) { finishCombatVictory(); return; }
+        } else {
+          addLog({ type: 'warning', title: `【${sp.name}】未命中`, rollText: `${slotTag} · ${note}`, text: `${m.name}灵巧地避开了这道魔法光芒！` });
+          toast(`${sp.name} 未命中`, 'warning');
+        }
+        enemyTurn();
+        saveState();
+        renderAdventure();
+        updateHUD();
+        return;
+      }
+
+      // Out-of-combat utility / roleplay spell
+      gainXP(sp.level === 0 ? 5 : 15);
+      addLog({ type: 'spell', title: `✨ 施放【${sp.name}】`, rollText: `${slotTag} · ${sp.school} · ${sp.components}`, text: `${customActionText ? `你尝试「${customActionText}」：` : ''}${sp.desc} 周围的魔网微光因你的施法而泛起涟漪（+XP）。` });
+      toast(`已施放 ${sp.name}`, 'primary');
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    /* =========================================================
+       12. TURN-BASED D&D COMBAT ENGINE
+       ========================================================= */
+    function startCombat(monsterId, isAmbush = false) {
+      const template = MONSTERS[monsterId];
+      if (!template) return;
+      state.combat = { ...template, hp: template.maxHp, round: 1, stunned: false };
+      state.char.tempAcBonus = 0;
+      const init = rollD20(getMod(state.char.stats.dex));
+      addLog({
+        type: 'warning',
+        title: `⚔️ 遭遇战：${template.name}`,
+        rollText: `先攻检定：1d20(${init.raw})${fmtMod(getMod(state.char.stats.dex))} = ${init.total}`,
+        text: `${isAmbush ? '前路骤然杀出伏兵！' : ''}${template.desc} 选择你的战斗动作吧！`
+      });
+      sfxHit();
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function combatWeaponAttack() {
+      if (!state.combat) return;
+      const m = state.combat;
+      const cls = CLASSES[state.char.cls];
+      const statMod = getMod(state.char.stats[cls.weapon.stat]);
+      const atkBonus = statMod + getProfBonus();
+      const roll = rollD20(atkBonus);
+      const hit = roll.isCrit || (!roll.isFumble && roll.total >= m.ac);
+
+      sfxDice(roll.isCrit, roll.isFumble);
+
+      if (hit) {
+        const dmgR = rollExpr(cls.weapon.dice);
+        let dmg = dmgR.total + Math.max(0, statMod);
+        let sneakNote = '';
+        if (state.char.cls === 'rogue' && m.round === 1) {
+          const sneak = rollExpr('1d6');
+          dmg += sneak.total;
+          sneakNote = ` +偷袭${sneak.total}`;
+        }
+        if (roll.isCrit) dmg += rollExpr(cls.weapon.dice).total;
+        m.hp = Math.max(0, m.hp - dmg);
+        sfxHit();
+        recordDiceHistory(`${cls.weapon.name}攻击`, `命中${roll.total} vs AC${m.ac} · 伤害${dmg}`, dmg, roll.isCrit ? '暴击' : '命中');
+        addLog({ type: 'success', title: `⚔️ 攻击命中！(-${dmg} HP)`, rollText: `1d20(${roll.raw})${fmtMod(atkBonus)}=${roll.total} vs AC${m.ac}${sneakNote}${roll.isCrit ? ' 暴击翻倍！' : ''}`, text: `你的【${cls.weapon.name}】击中了 ${m.name}，造成 ${dmg} 点伤害！` });
+        toast(`命中！造成 ${dmg} 点伤害`, 'success');
+        if (m.hp <= 0) { finishCombatVictory(); return; }
+      } else {
+        addLog({ type: 'warning', title: '⚔️ 攻击被格挡', rollText: `1d20(${roll.raw})${fmtMod(atkBonus)}=${roll.total} vs AC${m.ac}`, text: `${m.name}侧身躲开了你的攻击！` });
+        toast(`未命中 (${roll.total} vs AC ${m.ac})`, 'warning');
+      }
+      enemyTurn();
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function combatDodge() {
+      if (!state.combat) return;
+      state.char.tempAcBonus = 4;
+      addLog({ type: 'story', title: '🛡️ 闪避防御', text: '你压低重心全神贯注规避敌人招式，本轮 AC +4！' });
+      toast('闪避姿态：AC +4', 'primary');
+      enemyTurn();
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function combatUsePotion() {
+      const id = hasItem('potion') ? 'potion' : hasItem('hi_potion') ? 'hi_potion' : null;
+      if (!id) {
+        toast('背包里没有治疗药水！', 'warning');
+        return;
+      }
+      useInventoryItem(id);
+      if (state.combat) enemyTurn();
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function combatNegotiate() {
+      if (!state.combat) return;
+      const m = state.combat;
+      const bonus = Math.max(getSkillBonus('intimidation'), getSkillBonus('persuasion'));
+      const dc = 12 + (m.cr === '5' ? 4 : m.cr === '4' ? 2 : 0);
+      const roll = rollD20(bonus);
+      const ok = roll.isCrit || (!roll.isFumble && roll.total >= dc);
+      sfxDice(roll.isCrit, roll.isFumble);
+
+      if (ok) {
+        const g = Math.floor(m.gold * 0.6);
+        state.char.gold += g;
+        gainXP(Math.floor(m.xp * 0.7));
+        state.combat = null;
+        state.char.tempAcBonus = 0;
+        addLog({ type: 'success', title: '🗣️ 智取成功！化干戈为玉帛', rollText: `1d20(${roll.raw})${fmtMod(bonus)}=${roll.total} vs DC${dc}`, text: `${m.name}被你的气场与话术震慑，丢下 ${g} 金币后退入了阴影之中！` });
+        toast('交涉成功，敌人退走！', 'success');
+        saveState();
+        renderAdventure();
+        updateHUD();
+      } else {
+        addLog({ type: 'warning', title: '交涉破裂', rollText: `1d20(${roll.raw})${fmtMod(bonus)}=${roll.total} vs DC${dc}`, text: `${m.name}怒吼一声，根本不听你的解释！` });
+        enemyTurn();
+        saveState();
+        renderAdventure();
+        updateHUD();
+      }
+    }
+
+    function combatFlee() {
+      if (!state.combat) return;
+      const roll = rollD20(getMod(state.char.stats.dex));
+      if (roll.total >= 10) {
+        state.combat = null;
+        state.char.tempAcBonus = 0;
+        addLog({ type: 'story', title: '🏃 成功撤离', rollText: `逃跑检定 ${roll.total} ≥ 10`, text: '你借着地形掩护迅速甩开了追兵！' });
+        toast('成功脱离战斗', 'primary');
+      } else {
+        addLog({ type: 'warning', title: '撤离受阻', rollText: `逃跑检定 ${roll.total} < 10`, text: '你没能拉开距离，敌人趁机发起反击！' });
+        enemyTurn();
+      }
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function enemyTurn() {
+      if (!state.combat) return;
+      const m = state.combat;
+      if (m.stunned) {
+        m.stunned = false;
+        m.round += 1;
+        addLog({ type: 'story', title: `${m.name} 昏睡中`, text: '敌人刚从眩晕中晃过神来，错失了本轮反击机会！' });
+        return;
+      }
+
+      const atk = rollD20(m.atkBonus);
+      const ac = getAC();
+      const hit = atk.isCrit || (!atk.isFumble && atk.total >= ac);
+      if (hit) {
+        let dmg = rollExpr(m.dmg).total;
+        // Tiefling fire resistance against Red Dragon!
+        if (state.char.race === 'tiefling' && m.id === 'dragon') dmg = Math.max(1, Math.floor(dmg / 2));
+        changeHP(-dmg);
+        sfxHit();
+        addLog({ type: 'error', title: `敌人反击：${m.name} (-${dmg} HP)`, rollText: `攻击 ${atk.total} vs 你的AC ${ac}`, text: `${m.name}使用【${m.atkName}】命中了你，造成 ${dmg} 点伤害！` });
+        const card = document.getElementById('combat-card');
+        if (card) { card.classList.remove('shake-hit'); void card.offsetWidth; card.classList.add('shake-hit'); }
+      } else {
+        addLog({ type: 'success', title: `闪避成功！`, rollText: `敌方攻击 ${atk.total} < 你的AC ${ac}`, text: `${m.name}的【${m.atkName}】被你优雅格开或躲过！` });
+      }
+      state.char.tempAcBonus = 0;
+      m.round += 1;
+    }
+
+    function finishCombatVictory() {
+      const m = state.combat;
+      state.combat = null;
+      state.char.tempAcBonus = 0;
+      state.char.gold += m.gold;
+      let lootMsg = `${m.gold} 金币、${m.xp} XP`;
+      if (Math.random() < 0.35 || m.id === 'mimic' || m.id === 'dragon') {
+        const drop = m.id === 'dragon' ? 'frost_amulet' : 'potion';
+        addItem(drop, 1);
+        lootMsg += ` 与【${ITEMS[drop].name}】`;
+      }
+      addLog({ type: 'success', title: `🏆 战胜 ${m.name}！`, text: `经过激战你赢得了胜利！战利品：${lootMsg}。` });
+      gainXP(m.xp);
+      sfxSpell();
+      toast(`胜利！+${m.gold}G / +${m.xp}XP`, 'success');
+      saveState();
+      renderAdventure();
+      updateHUD();
+    }
+
+    function useInventoryItem(itemId) {
+      if (!itemId || !hasItem(itemId)) return;
+      const it = ITEMS[itemId];
+      if (it.castSpell) {
+        executeSpell(SPELLS.find(s => s.id === it.castSpell), true);
+        return;
+      }
+      if (it.heal) {
+        removeItem(itemId, 1);
+        const res = rollExpr(it.heal);
+        changeHP(res.total);
+        sfxHeal();
+        addLog({ type: 'success', title: `使用 ${it.name}`, rollText: `${res.expr} = +${res.total} HP`, text: `你饮下【${it.name}】，恢复了 ${res.total} 点生命值！` });
+        toast(`${it.name}：+${res.total} HP`, 'success');
+      } else if (it.restoreSlot) {
+        const lv = restoreOneSlot();
+        if (!lv) {
+          toast('你的法术位当前已满，无需消耗法力水晶！', 'warning');
+          return;
+        }
+        removeItem(itemId, 1);
+        sfxSpell();
+        addLog({ type: 'spell', title: `使用 ${it.name}`, text: `魔力涌入经脉，恢复了 1 个 ${lv} 环法术位！` });
+        toast(`恢复了 1 个 ${lv} 环法术位`, 'success');
+      }
+      saveState();
+      renderCurrentTab();
+      updateHUD();
+    }
+
+    /* =========================================================
+       13. TAB 3: CHARACTER SHEET & BUILDER
+       ========================================================= */
+    function renderCharacter() {
+      const el = document.getElementById('tab-character');
+      const c = state.char;
+      const race = RACES[c.race];
+      const cls = CLASSES[c.cls];
+      const xpPct = Math.min(100, Math.round((c.xp / c.xpNext) * 100));
+
+      el.innerHTML = `
+        <!-- Hero Profile Card -->
+        <div class="soft-card rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              <div class="w-14 h-14 rounded-2xl tint-primary flex items-center justify-center text-2xl font-bold shrink-0">${cls.icon}</div>
+              <div class="min-w-0">
+                <h1 class="text-xl font-bold truncate">${esc(c.name)}</h1>
+                <p class="text-xs text-[var(--muted-foreground)] mt-0.5">${race.name} · ${cls.name} · Lv.${c.level}</p>
+                <div class="flex items-center gap-2 mt-1.5">
+                  <span class="w-24 h-2 rounded-full bg-[var(--content)] border border-[var(--border)] overflow-hidden">
+                    <span class="block h-full bg-[var(--primary)]" style="width:${xpPct}%"></span>
+                  </span>
+                  <span class="text-xs font-mono text-[var(--muted-foreground)]">XP ${c.xp}/${c.xpNext}</span>
+                </div>
+              </div>
+            </div>
+            <div class="flex flex-col gap-1.5 shrink-0">
+              <button id="btn-edit-stats" class="min-h-[38px] px-3 rounded-xl tint-primary text-xs font-semibold">修改属性</button>
+              <button id="btn-new-char" class="min-h-[38px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold">重塑角色</button>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-4 gap-2 text-center">
+            <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">生命 HP</div>
+              <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${c.hp}/${c.maxHp}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">护甲 AC</div>
+              <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${getAC()}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">先攻</div>
+              <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${fmtMod(getMod(c.stats.dex))}</div>
+            </div>
+            <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+              <div class="text-xs text-[var(--muted-foreground)]">熟练</div>
+              <div class="text-sm font-bold font-mono tabular-nums mt-0.5">${fmtMod(getProfBonus())}</div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-char-short-rest" class="flex-1 min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">短休恢复</button>
+            <button id="btn-char-long-rest" class="flex-1 min-h-[40px] px-3 rounded-xl tint-primary text-xs font-semibold">长休全满</button>
+          </div>
+
+          <div class="text-xs text-[var(--muted-foreground)] leading-relaxed border-t border-[var(--border)] pt-2">
+            <b class="text-[var(--foreground)]">种族特性：</b>${race.trait}<br />
+            <b class="text-[var(--foreground)]">职业特性：</b>${cls.trait}
+          </div>
+        </div>
+
+        <!-- 6 Core Ability Scores (Click to roll Ability Check!) -->
+        <div class="soft-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-bold">六大基础属性</h2>
+            <button id="btn-edit-stats-inline" class="text-xs text-[var(--link)] font-semibold">✏️ 编辑属性/技能</button>
+          </div>
+          <p class="text-xs text-[var(--muted-foreground)]">点击任意属性卡片立即掷 d20 检定</p>
+          <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+            ${Object.entries(ABILITIES).map(([k, ab]) => {
+              const score = c.stats[k];
+              const mod = getMod(score);
+              return `
+                <button data-ab="${k}" class="ab-roll-btn p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] text-center">
+                  <div class="text-xs text-[var(--muted-foreground)]">${ab.label}</div>
+                  <div class="text-xl font-bold font-mono tabular-nums mt-0.5 text-[var(--primary)]">${fmtMod(mod)}</div>
+                  <div class="text-xs font-mono text-[var(--muted-foreground)]">${score}</div>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Skills List (18 5e Skills, click to roll) -->
+        <div class="soft-card rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">技能熟练度（点击即掷）</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+            ${SKILLS.map(sk => {
+              const prof = c.proficientSkills.includes(sk.id);
+              const bonus = getSkillBonus(sk.id);
+              return `
+                <button data-skill="${sk.id}" class="skill-roll-btn min-h-[40px] px-2.5 py-1.5 rounded-xl bg-[var(--content)] border ${prof ? 'border-[var(--primary)]/50' : 'border-[var(--border)]'} flex items-center justify-between text-xs hover:border-[var(--primary)]">
+                  <span class="truncate flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full ${prof ? 'bg-[var(--primary)]' : 'bg-[var(--border)]'}"></span>
+                    <span class="font-medium">${sk.name}</span>
+                  </span>
+                  <span class="font-mono font-bold tabular-nums">${fmtMod(bonus)}</span>
+                </button>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <!-- Inventory & Gold -->
+        <div class="soft-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">行囊与装备</h2>
+            <span class="text-xs font-mono font-bold">🪙 ${c.gold} 金币</span>
+          </div>
+          <div class="space-y-2">
+            ${c.inventory.map(entry => {
+              const it = ITEMS[entry.id];
+              if (!it) return '';
+              const usable = Boolean(it.heal || it.restoreSlot || it.castSpell);
+              return `
+                <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between gap-2">
+                  <div class="min-w-0">
+                    <div class="text-sm font-semibold">${it.name} <span class="text-xs font-mono text-[var(--muted-foreground)]">×${entry.qty}</span></div>
+                    <div class="text-xs text-[var(--muted-foreground)]">${it.effectDesc}</div>
+                  </div>
+                  ${usable ? `<button data-use="${it.id}" class="use-item-btn min-h-[36px] px-3 rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold shrink-0">使用</button>` : `<span class="text-xs px-2 py-0.5 rounded-md tint-muted shrink-0">${it.type === 'quest' ? '任务' : '随身'}</span>`}
+                </div>
+              `;
+            }).join('') || '<p class="text-xs text-[var(--muted-foreground)]">行囊空空如也。</p>'}
+          </div>
+        </div>
+
+        <!-- Save Management -->
+        <div class="soft-card rounded-2xl p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <div>
+              <h2 class="text-sm font-bold">存档与备份管理</h2>
+              <div class="text-xs text-[var(--muted-foreground)] mt-0.5">当前进度自动保存至本机浏览器</div>
+            </div>
+            <div class="flex gap-2">
+              <button id="btn-save-mgr" class="min-h-[38px] px-3 rounded-xl tint-primary text-xs font-semibold">存档 / 导入导出</button>
+              <button id="btn-reset-all" class="min-h-[38px] px-3 rounded-xl tint-error text-xs font-semibold">重置世界</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      document.getElementById('btn-edit-stats')?.addEventListener('click', openEditStatsModal);
+      document.getElementById('btn-edit-stats-inline')?.addEventListener('click', openEditStatsModal);
+      document.getElementById('btn-new-char')?.addEventListener('click', openCharCreatorModal);
+      document.getElementById('btn-save-mgr')?.addEventListener('click', openSaveManagerModal);
+      document.getElementById('btn-char-short-rest')?.addEventListener('click', doShortRest);
+      document.getElementById('btn-char-long-rest')?.addEventListener('click', () => doLongRest());
+
+      el.querySelectorAll('.ab-roll-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const ab = ABILITIES[b.dataset.ab];
+          const mod = getMod(c.stats[b.dataset.ab]);
+          const r = rollD20(mod);
+          sfxDice(r.isCrit, r.isFumble);
+          recordDiceHistory(`${ab.label}检定`, `d20(${r.raw})${fmtMod(mod)}`, r.total, r.isCrit ? '大成功' : r.isFumble ? '大失败' : '');
+          toast(`${ab.label}检定：1d20(${r.raw})${fmtMod(mod)} = ${r.total}`, r.isCrit ? 'success' : r.isFumble ? 'error' : 'primary');
+        });
+      });
+
+      el.querySelectorAll('.skill-roll-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const sk = SKILLS.find(s => s.id === b.dataset.skill);
+          const bonus = getSkillBonus(sk.id);
+          const r = rollD20(bonus);
+          sfxDice(r.isCrit, r.isFumble);
+          recordDiceHistory(`${sk.name}检定`, `d20(${r.raw})${fmtMod(bonus)}`, r.total, r.isCrit ? '大成功' : r.isFumble ? '大失败' : '');
+          toast(`${sk.name}：1d20(${r.raw})${fmtMod(bonus)} = ${r.total}`, r.isCrit ? 'success' : r.isFumble ? 'error' : 'primary');
+        });
+      });
+
+      el.querySelectorAll('.use-item-btn').forEach(b => {
+        b.addEventListener('click', () => useInventoryItem(b.dataset.use));
+      });
+
+      document.getElementById('btn-reset-all')?.addEventListener('click', () => {
+        openModal('确认重置世界', `
+          <p class="text-sm leading-relaxed">确定要清除当前自动存档的角色进度、任务与冒险日志并重新开始吗？（手动存档槽不会受影响）</p>
+          <div class="flex gap-2 pt-2">
+            <button id="confirm-reset-no" class="flex-1 min-h-[42px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm font-semibold">取消</button>
+            <button id="confirm-reset-yes" class="flex-1 min-h-[42px] rounded-xl bg-[var(--error)] text-[var(--primary-foreground)] text-sm font-semibold">确定重置</button>
+          </div>
+        `, (body) => {
+          body.querySelector('#confirm-reset-no').addEventListener('click', closeModal);
+          body.querySelector('#confirm-reset-yes').addEventListener('click', () => {
+            localStorage.removeItem(STORAGE_KEY);
+            state = getDefaultState();
+            saveState();
+            closeModal();
+            switchTab('adventure');
+            toast('世界已重置，新的冒险开始！', 'primary');
+          });
+        });
+      });
+    }
+
+    /* ---------- Edit Character Attributes & Skills Modal ---------- */
+    function openEditStatsModal() {
+      const draft = JSON.parse(JSON.stringify(state.char));
+
+      function renderBody() {
+        return `
+          <div class="space-y-3">
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">角色名</span>
+                <input id="ed-name" type="text" maxlength="12" value="${esc(draft.name)}" class="w-full min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm text-[var(--foreground)]" />
+              </label>
+              <label class="space-y-1 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">等级 (1–20)</span>
+                <input id="ed-level" type="number" min="1" max="20" value="${draft.level}" class="w-full min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm font-mono text-[var(--foreground)]" />
+              </label>
+              <label class="space-y-1 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">当前 HP</span>
+                <input id="ed-hp" type="number" min="0" max="999" value="${draft.hp}" class="w-full min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm font-mono text-[var(--foreground)]" />
+              </label>
+              <label class="space-y-1 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">生命上限 Max HP</span>
+                <input id="ed-maxhp" type="number" min="1" max="999" value="${draft.maxHp}" class="w-full min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm font-mono text-[var(--foreground)]" />
+              </label>
+              <label class="col-span-2 space-y-1 text-xs">
+                <span class="text-[var(--muted-foreground)] font-medium">金币 (Gold)</span>
+                <input id="ed-gold" type="number" min="0" max="999999" value="${draft.gold}" class="w-full min-h-[40px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm font-mono text-[var(--foreground)]" />
+              </label>
+            </div>
+
+            <div class="space-y-2">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">六大基础属性（3–20，自动重算调整值）</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                ${Object.entries(ABILITIES).map(([k, ab]) => {
+                  const val = draft.stats[k];
+                  return `
+                    <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)] flex flex-col gap-1">
+                      <div class="flex items-center justify-between text-xs">
+                        <span class="font-semibold">${ab.label}</span>
+                        <span class="font-mono text-[var(--primary)] font-bold">${fmtMod(getMod(val))}</span>
+                      </div>
+                      <div class="flex items-center justify-between gap-1">
+                        <button type="button" data-ed-ab="${k}" data-delta="-1" class="ed-ab-btn w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
+                        <span class="font-mono font-bold text-base tabular-nums">${val}</span>
+                        <button type="button" data-ed-ab="${k}" data-delta="1" class="ed-ab-btn w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="space-y-1.5">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">熟练技能（点击切换熟练标记）</div>
+              <div class="flex flex-wrap gap-1.5">
+                ${SKILLS.map(sk => {
+                  const on = draft.proficientSkills.includes(sk.id);
+                  return `<button type="button" data-ed-sk="${sk.id}" class="ed-sk-btn text-xs px-2.5 py-1.5 rounded-full border ${on ? 'tint-primary font-semibold' : 'bg-[var(--content)] border-[var(--border)] text-[var(--muted-foreground)]'}">${on ? '● ' : ''}${sk.name}</button>`;
+                }).join('')}
+              </div>
+            </div>
+
+            <div class="flex gap-2 pt-1">
+              <button type="button" id="ed-cancel" class="flex-1 min-h-[44px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm font-semibold">取消</button>
+              <button type="button" id="ed-save" class="flex-1 min-h-[44px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">保存修改</button>
+            </div>
+          </div>
+        `;
+      }
+
+      const syncInputs = (body) => {
+        const n = body.querySelector('#ed-name')?.value.trim();
+        if (n) draft.name = n;
+        const lv = parseInt(body.querySelector('#ed-level')?.value, 10);
+        const mx = parseInt(body.querySelector('#ed-maxhp')?.value, 10);
+        const hp = parseInt(body.querySelector('#ed-hp')?.value, 10);
+        const gd = parseInt(body.querySelector('#ed-gold')?.value, 10);
+        if (Number.isFinite(lv)) draft.level = Math.max(1, Math.min(20, lv));
+        if (Number.isFinite(mx)) draft.maxHp = Math.max(1, Math.min(999, mx));
+        if (Number.isFinite(hp)) draft.hp = Math.max(0, Math.min(draft.maxHp, hp));
+        else draft.hp = Math.min(draft.hp, draft.maxHp);
+        if (Number.isFinite(gd)) draft.gold = Math.max(0, Math.min(999999, gd));
+      };
+
+      const mount = (body) => {
+        body.querySelectorAll('.ed-ab-btn').forEach(b => b.addEventListener('click', () => {
+          syncInputs(body);
+          const k = b.dataset.edAb;
+          draft.stats[k] = Math.max(3, Math.min(20, draft.stats[k] + Number(b.dataset.delta)));
+          body.innerHTML = renderBody();
+          mount(body);
+        }));
+        body.querySelectorAll('.ed-sk-btn').forEach(b => b.addEventListener('click', () => {
+          syncInputs(body);
+          const sk = b.dataset.edSk;
+          if (draft.proficientSkills.includes(sk)) {
+            draft.proficientSkills = draft.proficientSkills.filter(x => x !== sk);
+          } else {
+            draft.proficientSkills.push(sk);
+          }
+          body.innerHTML = renderBody();
+          mount(body);
+        }));
+        body.querySelector('#ed-cancel').addEventListener('click', closeModal);
+        body.querySelector('#ed-save').addEventListener('click', () => {
+          syncInputs(body);
+          state.char = draft;
+          addLog({ type: 'story', title: '角色属性已更新', text: `【${draft.name}】属性调整完成（Lv.${draft.level} · HP ${draft.hp}/${draft.maxHp} · 金币 ${draft.gold}）。` });
+          sfxHeal();
+          saveState();
+          closeModal();
+          renderCurrentTab();
+          updateHUD();
+          toast('属性修改已保存！', 'success');
+        });
+      };
+
+      openModal('修改角色属性与数值', renderBody(), mount);
+    }
+
+    /* ---------- Multi-Slot Save Manager & JSON Import/Export ---------- */
+    const SLOTS_KEY = 'aeredor_dnd_slots_v1';
+
+    function loadSlots() {
+      try {
+        return JSON.parse(localStorage.getItem(SLOTS_KEY) || '{}') || {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveSlots(slots) {
+      try {
+        localStorage.setItem(SLOTS_KEY, JSON.stringify(slots));
+      } catch (e) {}
+    }
+
+    function openSaveManagerModal() {
+      const renderBody = () => {
+        const slots = loadSlots();
+        return `
+          <div class="space-y-3">
+            <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">每次行动都会自动保存。此外你可以使用下方 3 个手动存档槽，或导出 <b>.json</b> 备份文件以便换设备读取。</p>
+            <div class="space-y-2">
+              ${[1, 2, 3].map(idx => {
+                const slot = slots[idx];
+                return `
+                  <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+                    <div class="flex items-center justify-between gap-2">
+                      <div class="min-w-0">
+                        <div class="text-sm font-bold">存档槽 ${idx} ${slot ? `· ${esc(slot.meta.name)} Lv.${slot.meta.level}` : '· 空'}</div>
+                        <div class="text-xs text-[var(--muted-foreground)] truncate">
+                          ${slot ? `${esc(slot.meta.locName)} · ${esc(slot.meta.savedAt)}` : '尚无手动存档'}
+                        </div>
+                      </div>
+                    </div>
+                    <div class="flex gap-1.5">
+                      <button data-slot-save="${idx}" class="slot-save-btn flex-1 min-h-[36px] rounded-lg bg-[var(--primary)] text-[var(--primary-foreground)] text-xs font-semibold">保存到此槽</button>
+                      <button data-slot-load="${idx}" class="slot-load-btn flex-1 min-h-[36px] rounded-lg border border-[var(--border)] bg-[var(--card)] text-xs font-semibold disabled:opacity-40" ${!slot ? 'disabled' : ''}>读取</button>
+                      <button data-slot-del="${idx}" class="slot-del-btn min-h-[36px] px-3 rounded-lg tint-error text-xs font-semibold disabled:opacity-40" ${!slot ? 'disabled' : ''}>删</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+
+            <div class="pt-2 border-t border-[var(--border)] space-y-2">
+              <div class="text-xs font-semibold text-[var(--muted-foreground)]">跨设备备份（JSON 文件或文本）</div>
+              <div class="grid grid-cols-2 gap-2">
+                <button id="btn-export-json" class="min-h-[40px] px-3 rounded-xl tint-primary text-xs font-semibold">⬇️ 导出存档文件</button>
+                <label class="min-h-[40px] px-3 rounded-xl border border-[var(--border)] bg-[var(--content)] text-xs font-semibold flex items-center justify-center cursor-pointer">
+                  ⬆️ 选择文件导入
+                  <input id="input-import-file" type="file" accept=".json,application/json" class="hidden" />
+                </label>
+              </div>
+              <textarea id="paste-import-json" rows="2" placeholder="或直接在此粘贴导出的 JSON 存档文本..." class="w-full p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-mono text-[var(--foreground)] placeholder:text-[var(--placeholder)]"></textarea>
+              <button id="btn-import-paste" class="w-full min-h-[38px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">从粘贴文本导入存档</button>
+            </div>
+          </div>
+        `;
+      };
+
+      const applyImported = (rawText) => {
+        try {
+          const parsed = JSON.parse(rawText);
+          const candidate = parsed.data ? parsed.data : parsed;
+          if (!candidate || !candidate.char || !LOCATIONS[candidate.location]) {
+            toast('存档格式不正确，无法导入！', 'error');
+            return;
+          }
+          state = { ...getDefaultState(), ...candidate };
+          saveState();
+          closeModal();
+          renderCurrentTab();
+          updateHUD();
+          sfxSpell();
+          toast(`已成功导入角色【${state.char.name}】！`, 'success');
+        } catch (e) {
+          toast('JSON 解析失败，请检查内容是否完整。', 'error');
+        }
+      };
+
+      const mount = (body) => {
+        body.querySelectorAll('.slot-save-btn').forEach(b => b.addEventListener('click', () => {
+          const idx = b.dataset.slotSave;
+          const slots = loadSlots();
+          slots[idx] = {
+            meta: {
+              name: state.char.name,
+              level: state.char.level,
+              locName: LOCATIONS[state.location].name,
+              savedAt: new Date().toLocaleString('zh-CN', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })
+            },
+            data: JSON.parse(JSON.stringify(state))
+          };
+          saveSlots(slots);
+          sfxHeal();
+          toast(`已保存到存档槽 ${idx}`, 'success');
+          body.innerHTML = renderBody();
+          mount(body);
+        }));
+
+        body.querySelectorAll('.slot-load-btn').forEach(b => b.addEventListener('click', () => {
+          const idx = b.dataset.slotLoad;
+          const slots = loadSlots();
+          if (!slots[idx]) return;
+          state = { ...getDefaultState(), ...JSON.parse(JSON.stringify(slots[idx].data)) };
+          saveState();
+          closeModal();
+          renderCurrentTab();
+          updateHUD();
+          sfxSpell();
+          toast(`已读取存档槽 ${idx}（${state.char.name}）`, 'success');
+        }));
+
+        body.querySelectorAll('.slot-del-btn').forEach(b => b.addEventListener('click', () => {
+          const idx = b.dataset.slotDel;
+          const slots = loadSlots();
+          delete slots[idx];
+          saveSlots(slots);
+          toast(`已删除存档槽 ${idx}`, 'primary');
+          body.innerHTML = renderBody();
+          mount(body);
+        }));
+
+        body.querySelector('#btn-export-json').addEventListener('click', () => {
+          const payload = JSON.stringify({ app: 'aeredor_dnd', version: 1, exportedAt: new Date().toISOString(), data: state }, null, 2);
+          const blob = new Blob([payload], { type: 'application/json' });
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `aeredor_${state.char.name}_Lv${state.char.level}.json`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 1000);
+          toast('已导出 JSON 存档文件！', 'success');
+        });
+
+        body.querySelector('#input-import-file').addEventListener('change', (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          const reader = new FileReader();
+          reader.onload = () => applyImported(String(reader.result || ''));
+          reader.readAsText(file);
+        });
+
+        body.querySelector('#btn-import-paste').addEventListener('click', () => {
+          const txt = body.querySelector('#paste-import-json').value.trim();
+          if (!txt) { toast('请先粘贴 JSON 存档文本', 'warning'); return; }
+          applyImported(txt);
+        });
+      };
+
+      openModal('存档与备份管理', renderBody(), mount);
+    }
+
+    function openCharCreatorModal() {
+      let draftRace = state.char.race;
+      let draftCls = state.char.cls;
+      let rolledStats = null;
+
+      function renderBody() {
+        return `
+          <div class="space-y-3">
+            <div class="flex gap-2">
+              <input id="cc-name" type="text" value="${esc(state.char.name)}" maxlength="12" placeholder="输入冒险者姓名" class="flex-1 min-h-[42px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm" />
+              <button id="cc-rand-name" class="min-h-[42px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold shrink-0">随机名</button>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">选择种族</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                ${Object.entries(RACES).map(([id, r]) => `
+                  <button data-race="${id}" class="cc-race-btn min-h-[44px] p-2 rounded-xl border text-left ${draftRace === id ? 'border-[var(--primary)] tint-primary' : 'border-[var(--border)] bg-[var(--content)]'}">
+                    <div class="text-xs font-bold">${r.name}</div>
+                    <div class="text-xs opacity-80 truncate">${r.badge}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div>
+              <div class="text-xs font-semibold text-[var(--muted-foreground)] mb-1.5">选择职业</div>
+              <div class="grid grid-cols-2 sm:grid-cols-3 gap-1.5">
+                ${Object.entries(CLASSES).map(([id, c]) => `
+                  <button data-cls="${id}" class="cc-cls-btn min-h-[44px] p-2 rounded-xl border text-left ${draftCls === id ? 'border-[var(--primary)] tint-primary' : 'border-[var(--border)] bg-[var(--content)]'}">
+                    <div class="text-xs font-bold">${c.icon} · ${c.name}</div>
+                    <div class="text-xs opacity-80">生命骰 d${c.hitDie}</div>
+                  </button>
+                `).join('')}
+              </div>
+            </div>
+            <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)] space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-semibold">基础属性预览（含种族加值）</span>
+                <button id="cc-roll-4d6" class="text-xs font-semibold text-[var(--primary)]">🎲 4d6去最低重骰</button>
+              </div>
+              <div class="grid grid-cols-6 gap-1 text-center font-mono text-xs">
+                ${Object.keys(ABILITIES).map(k => {
+                  const base = rolledStats ? rolledStats[k] : CLASSES[draftCls].baseStats[k];
+                  const val = base + (RACES[draftRace].bonus[k] || 0);
+                  return `<div class="p-1.5 rounded-lg bg-[var(--card)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">${ABILITIES[k].label}</div><div class="font-bold text-sm mt-0.5">${val}</div></div>`;
+                }).join('')}
+              </div>
+            </div>
+            <button id="cc-confirm" class="w-full min-h-[44px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">创建角色并启程</button>
+          </div>
+        `;
+      }
+
+      const mount = (body) => {
+        body.querySelector('#cc-rand-name').addEventListener('click', () => {
+          body.querySelector('#cc-name').value = NAME_POOL[Math.floor(Math.random() * NAME_POOL.length)];
+        });
+        body.querySelectorAll('.cc-race-btn').forEach(b => b.addEventListener('click', () => {
+          const curName = body.querySelector('#cc-name').value;
+          draftRace = b.dataset.race;
+          body.innerHTML = renderBody();
+          body.querySelector('#cc-name').value = curName;
+          mount(body);
+        }));
+        body.querySelectorAll('.cc-cls-btn').forEach(b => b.addEventListener('click', () => {
+          const curName = body.querySelector('#cc-name').value;
+          draftCls = b.dataset.cls;
+          rolledStats = null;
+          body.innerHTML = renderBody();
+          body.querySelector('#cc-name').value = curName;
+          mount(body);
+        }));
+        body.querySelector('#cc-roll-4d6').addEventListener('click', () => {
+          const curName = body.querySelector('#cc-name').value;
+          rolledStats = {};
+          Object.keys(ABILITIES).forEach(k => {
+            const ds = [rollDie(6), rollDie(6), rollDie(6), rollDie(6)].sort((a,b)=>a-b);
+            rolledStats[k] = ds[1] + ds[2] + ds[3];
+          });
+          sfxDice(false, false);
+          body.innerHTML = renderBody();
+          body.querySelector('#cc-name').value = curName;
+          mount(body);
+        });
+        body.querySelector('#cc-confirm').addEventListener('click', () => {
+          const nm = body.querySelector('#cc-name').value.trim() || '莱奥';
+          state.char = createCharacter(nm, draftRace, draftCls, rolledStats);
+          state.combat = null;
+          addLog({ type: 'story', title: `新冒险者诞生：${nm}`, text: `${RACES[draftRace].name}${CLASSES[draftCls].name}【${nm}】踏入了仙魔奥域。` });
+          sfxSpell();
+          saveState();
+          closeModal();
+          renderCurrentTab();
+          updateHUD();
+          toast(`欢迎你，${nm}！`, 'success');
+        });
+      };
+
+      openModal('角色创建器', renderBody(), mount);
+    }
+
+    /* =========================================================
+       14. TAB 4: D&D BASIC RULES CODEX, SPELLS & BESTIARY
+       ========================================================= */
+    function renderCodex() {
+      const el = document.getElementById('tab-codex');
+      const tabs = [
+        { id: 'rules', label: '核心规则' },
+        { id: 'magic', label: '魔法法则' },
+        { id: 'spells', label: `法术书 (${SPELLS.length})` },
+        { id: 'bestiary', label: `图鉴 (${Object.keys(MONSTERS).length})` },
+        { id: 'races', label: '种族与职业' }
+      ];
+
+      let content = '';
+      if (state.codexSub === 'rules') {
+        content = `
+          <div class="soft-card rounded-2xl p-4 space-y-3">
+            <h2 class="text-base font-bold">一、核心判定：d20 检定系统</h2>
+            <div class="p-3 rounded-xl tint-primary font-mono text-sm text-center font-bold">
+              1d20 + 属性调整值 + 熟练加值 ≥ 难度等级 (DC)
+            </div>
+            <p class="text-sm leading-relaxed text-[var(--foreground)]/90">
+              每当你尝试具有不确定性的行动（说服守卫、开锁、跳过深渊、挥剑砍怪），DM 都会要求一次 <b>20面骰 (d20)</b> 检定。
+            </p>
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs text-center">
+              <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">简单</div><div class="font-bold font-mono text-sm mt-0.5">DC 10</div></div>
+              <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">中等</div><div class="font-bold font-mono text-sm mt-0.5">DC 15</div></div>
+              <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">困难</div><div class="font-bold font-mono text-sm mt-0.5">DC 20</div></div>
+              <div class="p-2 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="text-[var(--muted-foreground)]">传奇</div><div class="font-bold font-mono text-sm mt-0.5">DC 25</div></div>
+            </div>
+            <ul class="space-y-1.5 text-sm leading-relaxed list-disc pl-5">
+              <li><b>优势 / 劣势：</b>有利条件下投 2 颗 d20 取高值；不利时取低值。</li>
+              <li><b>大成功 (Nat 20)：</b>骰面出现 20 时必定命中且伤害骰翻倍！</li>
+              <li><b>大失败 (Nat 1)：</b>骰面出现 1 时必然失误，可能触发滑稽或危险后果。</li>
+              <li><b>属性调整值公式：</b><code>⌊(属性值 - 10) / 2⌋</code>，例如 10 为 +0，14 为 +2，16 为 +3。</li>
+            </ul>
+          </div>
+
+          <div class="soft-card rounded-2xl p-4 space-y-2.5">
+            <h2 class="text-base font-bold">二、战斗回合与护甲等级 (AC)</h2>
+            <p class="text-sm leading-relaxed text-[var(--foreground)]/90">战斗开始先掷 <b>先攻 (1d20 + 敏捷调整值)</b> 决定行动顺序。你的每一回合（约 6 秒）包含：</p>
+            <div class="grid grid-cols-2 gap-2 text-xs">
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="font-bold text-sm">移动</div><div class="text-[var(--muted-foreground)] mt-0.5">通常 30 尺（可拆分为移动前/后）</div></div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="font-bold text-sm">标准动作</div><div class="text-[var(--muted-foreground)] mt-0.5">攻击、施法、闪避、疾走、撤离</div></div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="font-bold text-sm">附赠动作</div><div class="text-[var(--muted-foreground)] mt-0.5">特定职业特性或快速法术（如治疗真言）</div></div>
+              <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)]"><div class="font-bold text-sm">反应</div><div class="text-[var(--muted-foreground)] mt-0.5">每轮1次，如触发【护盾术】挡刀</div></div>
+            </div>
+            <p class="text-xs text-[var(--muted-foreground)]">休息规则：<b>短休 (1小时)</b> 消耗生命骰回血；<b>长休 (8小时)</b> 回满全部生命值与法术位。</p>
+          </div>
+        `;
+      } else if (state.codexSub === 'magic') {
+        content = `
+          <div class="soft-card rounded-2xl p-4 space-y-3">
+            <h2 class="text-base font-bold">魔网与施法基础规则</h2>
+            <div class="space-y-2 text-sm leading-relaxed">
+              <p><b>戏法 (0环)：</b>已刻印在灵魂中的基础魔法，<b>无限次施放</b>，不消耗法术位（如火焰箭、魔法伎俩）。</p>
+              <p><b>法术位 (Spell Slots)：</b>1环至9环能量储备。施放几环法术消耗对应环位；用高环位施放低环法术可触发<b>升环强化</b>。长休恢复所有法术位。</p>
+              <p><b>成分 (V/S/M)：</b><b>V</b> 言语咒文、<b>S</b> 施法手势、<b>M</b> 施法材料/奥术法器。</p>
+              <p><b>专注 (Concentration)：</b>同时只能维持一个专注法术。受到伤害时需进行体质豁免（DC 为 10 或伤害一半取高），失败则法术中断。</p>
+              <p><b>法术豁免 DC：</b><code>8 + 熟练加值 + 施法属性调整值</code>（法师用智力，牧师/德鲁伊用感知，吟游诗人用魅力）。</p>
+            </div>
+          </div>
+
+          <div class="soft-card rounded-2xl p-4 space-y-2.5">
+            <h2 class="text-base font-bold">魔法八大学派</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${SCHOOLS.map(sc => `
+                <div class="p-3 rounded-xl bg-[var(--content)] border border-[var(--border)]">
+                  <div class="font-bold text-sm text-[var(--primary)]">${sc.name}</div>
+                  <div class="text-xs text-[var(--muted-foreground)] mt-0.5 leading-relaxed">${sc.desc}</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      } else if (state.codexSub === 'spells') {
+        const filtered = SPELLS.filter(sp => {
+          const matchLv = state.spellFilter === 'all' || String(sp.level) === state.spellFilter;
+          const q = state.spellSearch.trim().toLowerCase();
+          const matchQ = !q || sp.name.toLowerCase().includes(q) || sp.school.includes(q) || sp.desc.includes(q);
+          return matchLv && matchQ;
+        });
+        content = `
+          <div class="soft-card rounded-2xl p-3 space-y-2.5">
+            <input id="spell-search-input" type="search" value="${esc(state.spellSearch)}" placeholder="搜索法术名、学派或效果（如：火球、塑能、隐形）" class="w-full min-h-[42px] px-3 rounded-xl bg-[var(--content)] border border-[var(--border)] text-sm placeholder:text-[var(--placeholder)]" />
+            <div class="flex gap-1.5 overflow-x-auto no-scrollbar">
+              ${[['all','全部'], ['0','戏法'], ['1','1环'], ['2','2环'], ['3','3环']].map(([k, lbl]) => `
+                <button data-spf="${k}" class="spf-btn shrink-0 min-h-[34px] px-3 rounded-full text-xs font-semibold ${state.spellFilter === k ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--content)] border border-[var(--border)] text-[var(--muted-foreground)]'}">${lbl}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${filtered.map(sp => `
+              <div class="soft-card rounded-2xl p-3.5 space-y-2 flex flex-col justify-between">
+                <div class="space-y-1.5">
+                  <div class="flex items-start justify-between gap-2">
+                    <div>
+                      <span class="font-bold text-sm">${sp.name}</span>
+                      <span class="text-xs ml-1 px-1.5 py-0.5 rounded-md ${sp.level === 0 ? 'tint-muted' : 'tint-primary'}">${sp.level === 0 ? '戏法' : sp.level + '环'}</span>
+                    </div>
+                    <span class="text-xs text-[var(--muted-foreground)] shrink-0">${sp.school}</span>
+                  </div>
+                  <div class="flex flex-wrap gap-1.5 text-xs text-[var(--muted-foreground)] font-mono">
+                    <span>${sp.castTime}</span> · <span>${sp.range}</span> · <span>${sp.components}</span>
+                  </div>
+                  <p class="text-xs leading-relaxed text-[var(--foreground)]/90">${sp.desc}</p>
+                </div>
+                <div class="flex items-center justify-between gap-2 pt-2 border-t border-[var(--border)]">
+                  <span class="text-xs text-[var(--muted-foreground)]">${sp.damage ? `🎲 ${sp.damage}` : sp.heal ? `💚 ${sp.heal}` : sp.duration}</span>
+                  <button data-codex-cast="${sp.id}" class="codex-cast-btn min-h-[34px] px-3 rounded-lg tint-primary text-xs font-semibold">试放 / 投骰</button>
+                </div>
+              </div>
+            `).join('') || '<p class="text-xs text-[var(--muted-foreground)] col-span-2 text-center py-6">没有找到匹配的法术。</p>'}
+          </div>
+        `;
+      } else if (state.codexSub === 'bestiary') {
+        content = `
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            ${Object.values(MONSTERS).map(m => `
+              <div class="soft-card rounded-2xl p-3.5 space-y-2">
+                <div class="flex items-start justify-between gap-2">
+                  <div>
+                    <h3 class="font-bold text-sm">${m.name}</h3>
+                    <div class="text-xs text-[var(--muted-foreground)] mt-0.5">挑战等级 CR ${m.cr} · 经验 ${m.xp} XP</div>
+                  </div>
+                  <span class="text-xs px-2 py-0.5 rounded-lg tint-muted font-mono">AC ${m.ac} · HP ${m.maxHp}</span>
+                </div>
+                <p class="text-xs leading-relaxed text-[var(--foreground)]/90">${m.desc}</p>
+                <div class="text-xs text-[var(--muted-foreground)]">攻击：${m.atkName} (${m.dmg}) · 弱点：${m.weak}</div>
+                <button data-spawn="${m.id}" class="spawn-btn w-full min-h-[38px] rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--error)] text-xs font-semibold">⚔️ 在当前位置发起遭遇战</button>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      } else if (state.codexSub === 'races') {
+        content = `
+          <div class="space-y-2.5">
+            <h2 class="text-sm font-bold px-1">五大可选种族</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${Object.values(RACES).map(r => `
+                <div class="soft-card rounded-2xl p-3.5 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm">${r.name}</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full tint-muted">速度 ${r.speed}尺</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${r.trait}</p>
+                </div>
+              `).join('')}
+            </div>
+            <h2 class="text-sm font-bold px-1 pt-2">六大经典职业</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              ${Object.values(CLASSES).map(c => `
+                <div class="soft-card rounded-2xl p-3.5 space-y-1">
+                  <div class="flex items-center justify-between">
+                    <span class="font-bold text-sm">${c.icon} · ${c.name}</span>
+                    <span class="text-xs px-2 py-0.5 rounded-full tint-primary">生命骰 d${c.hitDie}</span>
+                  </div>
+                  <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${c.trait}</p>
+                  <div class="text-xs font-mono text-[var(--muted-foreground)]">主属性：${ABILITIES[c.primary].label} · 武器：${c.weapon.name} (${c.weapon.dice})</div>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }
+
+      el.innerHTML = `
+        <div class="flex items-center justify-between gap-2">
+          <h1 class="text-lg font-bold">魔法规则法典</h1>
+          <span class="text-xs text-[var(--muted-foreground)]">D&D 5e 精简版</span>
+        </div>
+        <div class="flex gap-1.5 overflow-x-auto no-scrollbar pb-1">
+          ${tabs.map(t => `
+            <button data-csub="${t.id}" class="csub-btn shrink-0 min-h-[38px] px-3.5 rounded-full text-xs font-semibold ${state.codexSub === t.id ? 'bg-[var(--primary)] text-[var(--primary-foreground)]' : 'bg-[var(--card)] border border-[var(--border)] text-[var(--muted-foreground)]'}">${t.label}</button>
+          `).join('')}
+        </div>
+        ${content}
+      `;
+
+      el.querySelectorAll('.csub-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.codexSub = b.dataset.csub;
+          renderCodex();
+        });
+      });
+
+      document.getElementById('spell-search-input')?.addEventListener('input', e => {
+        state.spellSearch = e.target.value;
+        renderCodex();
+        const inp = document.getElementById('spell-search-input');
+        if (inp) { inp.focus(); inp.setSelectionRange(inp.value.length, inp.value.length); }
+      });
+
+      el.querySelectorAll('.spf-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          state.spellFilter = b.dataset.spf;
+          renderCodex();
+        });
+      });
+
+      el.querySelectorAll('.codex-cast-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          const sp = SPELLS.find(x => x.id === b.dataset.codexCast);
+          if (!sp) return;
+          sfxSpell();
+          if (sp.damage) {
+            const res = rollExpr(sp.damage);
+            recordDiceHistory(`法术测试·${sp.name}`, `${res.expr} [${res.rolls.join(',')}]`, res.total, '法典');
+            toast(`${sp.name} 试投：${res.expr} = ${res.total} 伤害`, 'primary');
+          } else if (sp.heal) {
+            const res = rollExpr(sp.heal);
+            recordDiceHistory(`法术测试·${sp.name}`, `${res.expr} [${res.rolls.join(',')}]`, res.total, '治疗');
+            toast(`${sp.name} 试投：+${res.total} HP`, 'success');
+          } else {
+            toast(`已预览【${sp.name}】施法效果（${sp.components}）`, 'primary');
+          }
+        });
+      });
+
+      el.querySelectorAll('.spawn-btn').forEach(b => {
+        b.addEventListener('click', () => {
+          startCombat(b.dataset.spawn, false);
+          switchTab('adventure');
+        });
+      });
+    }
+
+    /* =========================================================
+       15. TAB 5: DICE TRAY & DM RANDOM GENERATORS
+       ========================================================= */
+    function renderDice() {
+      const el = document.getElementById('tab-dice');
+      const d = state.diceState;
+      const last = d.last;
+
+      el.innerHTML = `
+        <div class="soft-card rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <h1 class="text-lg font-bold">奥术多面骰盘</h1>
+            <div class="flex gap-1 bg-[var(--content)] p-1 rounded-xl border border-[var(--border)]">
+              ${[['normal','普通'], ['adv','优势'], ['dis','劣势']].map(([m, l]) => `
+                <button data-dmode="${m}" class="dmode-btn min-h-[30px] px-2.5 rounded-lg text-xs font-semibold ${d.mode === m ? 'bg-[var(--card)] text-[var(--primary)] shadow-sm' : 'text-[var(--muted-foreground)]'}">${l}</button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Big Animated SVG Die Display -->
+          <button id="dice-big-trigger" class="w-full py-5 rounded-2xl bg-[var(--content)] border border-[var(--border)] flex flex-col items-center justify-center gap-2 hover:border-[var(--primary)]">
+            <div id="dice-svg-wrap" class="relative w-24 h-24 flex items-center justify-center">
+              <svg viewBox="0 0 100 100" class="w-24 h-24 text-[var(--primary)]">
+                <polygon points="50,4 92,27 92,73 50,96 8,73 8,27" fill="color-mix(in srgb, var(--primary) 16%, var(--card))" stroke="currentColor" stroke-width="3.5" stroke-linejoin="round" />
+                <polygon points="50,18 78,34 78,66 50,82 22,66 22,34" fill="none" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.5" />
+                <text x="50" y="59" text-anchor="middle" font-size="28" font-weight="800" fill="var(--foreground)" class="font-mono">${last ? last.total : `d${d.sides}`}</text>
+              </svg>
+            </div>
+            <div id="dice-result-meta" class="text-xs font-mono text-[var(--muted-foreground)] text-center px-3">
+              ${last ? `${last.label} · ${last.detail}${last.badge ? ` 【${last.badge}】` : ''}` : '点击此处或下方骰子开始投掷'}
+            </div>
+          </button>
+
+          <!-- Polyhedral Dice Buttons -->
+          <div class="grid grid-cols-4 sm:grid-cols-7 gap-2">
+            ${[4,6,8,10,12,20,100].map(s => `
+              <button data-dsides="${s}" class="dsides-btn min-h-[46px] rounded-xl font-mono text-sm font-bold border ${d.sides === s ? 'bg-[var(--primary)] text-[var(--primary-foreground)] border-[var(--primary)]' : 'bg-[var(--content)] border-[var(--border)]'}">d${s}</button>
+            `).join('')}
+          </div>
+
+          <!-- Qty & Modifier -->
+          <div class="grid grid-cols-2 gap-3">
+            <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between">
+              <span class="text-xs text-[var(--muted-foreground)]">数量</span>
+              <div class="flex items-center gap-2">
+                <button id="d-qty-minus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
+                <span class="font-mono font-bold w-6 text-center">${d.qty}</span>
+                <button id="d-qty-plus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
+              </div>
+            </div>
+            <div class="p-2.5 rounded-xl bg-[var(--content)] border border-[var(--border)] flex items-center justify-between">
+              <span class="text-xs text-[var(--muted-foreground)]">调整值</span>
+              <div class="flex items-center gap-2">
+                <button id="d-mod-minus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">−</button>
+                <span class="font-mono font-bold w-8 text-center">${fmtMod(d.mod)}</span>
+                <button id="d-mod-plus" class="w-8 h-8 rounded-lg bg-[var(--card)] border border-[var(--border)] font-bold">+</button>
+              </div>
+            </div>
+          </div>
+
+          <button id="d-roll-now" class="w-full min-h-[48px] rounded-xl bg-[var(--primary)] text-[var(--primary-foreground)] text-sm font-bold">
+            投掷 ${d.qty}d${d.sides}${d.mod !== 0 ? fmtMod(d.mod) : ''}${d.mode !== 'normal' && d.sides === 20 ? (d.mode === 'adv' ? '（优势）' : '（劣势）') : ''}
+          </button>
+
+          <!-- Presets -->
+          <div class="flex flex-wrap gap-1.5">
+            ${[
+              ['火球术 8d6', 8, 6, 0],
+              ['治疗药水 2d4+2', 2, 4, 2],
+              ['魔法飞弹 3d4+3', 3, 4, 3],
+              ['属性骰 4d6去低', 4, 6, 0, true]
+            ].map(([label, q, s, m, drop]) => `
+              <button data-preset="${label}" data-pq="${q}" data-ps="${s}" data-pm="${m}" data-pdrop="${drop?1:0}" class="dpreset-btn min-h-[34px] px-3 rounded-full bg-[var(--content)] border border-[var(--border)] text-xs font-medium">${label}</button>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Quick DM Inspiration Generators -->
+        <div class="soft-card rounded-2xl p-4 space-y-2.5">
+          <h2 class="text-sm font-bold">DM 跑团灵感生成器</h2>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <button data-gen="npc" class="dm-gen-btn min-h-[42px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">🎲 随机 NPC</button>
+            <button data-gen="rumor" class="dm-gen-btn min-h-[42px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">📜 酒馆传闻</button>
+            <button data-gen="loot" class="dm-gen-btn min-h-[42px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">💎 奇遇宝藏</button>
+            <button data-gen="hook" class="dm-gen-btn min-h-[42px] rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs font-semibold">✨ 突发事件</button>
+          </div>
+          <div id="dm-gen-output" class="hidden p-3 rounded-xl tint-muted text-sm leading-relaxed"></div>
+        </div>
+
+        <!-- History -->
+        <div class="soft-card rounded-2xl p-4 space-y-2">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-bold">投骰历史记录</h2>
+            <button id="d-clear-hist" class="text-xs text-[var(--muted-foreground)]">清空</button>
+          </div>
+          <div class="space-y-1.5">
+            ${state.diceHistory.map(h => `
+              <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-[var(--content)] border border-[var(--border)] text-xs">
+                <div class="min-w-0">
+                  <div class="font-semibold truncate">${esc(h.label)} ${h.badge ? `<span class="text-[var(--primary)]">[${h.badge}]</span>` : ''}</div>
+                  <div class="font-mono text-[var(--muted-foreground)] truncate">${esc(h.detail)}</div>
+                </div>
+                <span class="font-mono font-bold text-base tabular-nums shrink-0">${h.total}</span>
+              </div>
+            `).join('') || '<p class="text-xs text-[var(--muted-foreground)] text-center py-4">尚无投骰记录。</p>'}
+          </div>
+        </div>
+      `;
+
+      const runRoll = () => {
+        const isD20Adv = d.sides === 20 && d.qty === 1 && d.mode !== 'normal';
+        let total, detail, badge = '', isCrit = false, isFail = false;
+
+        if (isD20Adv) {
+          const r = rollD20(d.mod, d.mode);
+          total = r.total;
+          isCrit = r.isCrit;
+          isFail = r.isFumble;
+          badge = isCrit ? '大成功' : isFail ? '大失败' : '';
+          detail = `[${r.r1}, ${r.r2}] 取${d.mode === 'adv' ? '高' : '低'}=${r.raw}${d.mod !== 0 ? fmtMod(d.mod) : ''}`;
+        } else {
+          const rolls = Array.from({ length: d.qty }, () => rollDie(d.sides));
+          const sum = rolls.reduce((a, b) => a + b, 0);
+          total = sum + d.mod;
+          if (d.qty === 1 && d.sides === 20) {
+            isCrit = rolls[0] === 20;
+            isFail = rolls[0] === 1;
+            badge = isCrit ? '大成功' : isFail ? '大失败' : '';
+          }
+          detail = `[${rolls.join(', ')}]${d.mod !== 0 ? fmtMod(d.mod) : ''}`;
+        }
+
+        const label = `${d.qty}d${d.sides}${d.mod !== 0 ? fmtMod(d.mod) : ''}`;
+        d.last = { label, detail, total, badge };
+        recordDiceHistory(label, detail, total, badge);
+        sfxDice(isCrit, isFail);
+        saveState();
+        renderDice();
+        const wrap = document.getElementById('dice-svg-wrap');
+        if (wrap) { wrap.classList.remove('dice-rolling'); void wrap.offsetWidth; wrap.classList.add('dice-rolling'); }
+      };
+
+      document.getElementById('dice-big-trigger')?.addEventListener('click', runRoll);
+      document.getElementById('d-roll-now')?.addEventListener('click', runRoll);
+
+      el.querySelectorAll('.dsides-btn').forEach(b => b.addEventListener('click', () => {
+        d.sides = Number(b.dataset.dsides);
+        renderDice();
+      }));
+      el.querySelectorAll('.dmode-btn').forEach(b => b.addEventListener('click', () => {
+        d.mode = b.dataset.dmode;
+        renderDice();
+      }));
+      document.getElementById('d-qty-minus')?.addEventListener('click', () => { d.qty = Math.max(1, d.qty - 1); renderDice(); });
+      document.getElementById('d-qty-plus')?.addEventListener('click', () => { d.qty = Math.min(10, d.qty + 1); renderDice(); });
+      document.getElementById('d-mod-minus')?.addEventListener('click', () => { d.mod = Math.max(-5, d.mod - 1); renderDice(); });
+      document.getElementById('d-mod-plus')?.addEventListener('click', () => { d.mod = Math.min(15, d.mod + 1); renderDice(); });
+
+      el.querySelectorAll('.dpreset-btn').forEach(b => b.addEventListener('click', () => {
+        const q = Number(b.dataset.pq), s = Number(b.dataset.ps), m = Number(b.dataset.pm), drop = b.dataset.pdrop === '1';
+        const rolls = Array.from({ length: q }, () => rollDie(s));
+        let total, detail;
+        if (drop) {
+          const sorted = [...rolls].sort((a,b) => a - b);
+          total = sorted.slice(1).reduce((a,b) => a + b, 0);
+          detail = `[${rolls.join(', ')}] 舍去最低(${sorted[0]})`;
+        } else {
+          total = rolls.reduce((a,b) => a + b, 0) + m;
+          detail = `[${rolls.join(', ')}]${m ? fmtMod(m) : ''}`;
+        }
+        d.last = { label: b.dataset.preset, detail, total, badge: '' };
+        recordDiceHistory(b.dataset.preset, detail, total);
+        sfxDice(false, false);
+        saveState();
+        renderDice();
+      }));
+
+      el.querySelectorAll('.dm-gen-btn').forEach(b => b.addEventListener('click', () => {
+        const out = document.getElementById('dm-gen-output');
+        const pools = {
+          npc: [
+            '「独眼铜匠·巴尔克」：嗓音沙哑但极讲义气，曾用一只铜杯挡下哥布林飞镖。',
+            '「星象学者·米拉」：随身携带三只说话颠倒的发条猫头鹰，痴迷霜冠遗迹。',
+            '「微醺吟游诗人·洛洛」：总把英雄名字念反，但袖口藏着真正的古代地图残片。'
+          ],
+          rumor: [
+            '酒保偷偷说：子夜时分灰石矿坑的铁轨会自己响动，仿佛有人在运送发光的晶石。',
+            '苍穹学院昨夜失窃了一面预言镜，悬赏金额足够买下一艘帆船。',
+            '潮汐港口的渔民捞起了一个不进水的玻璃瓶，里面漂着一朵永不凋谢的火焰。'
+          ],
+          loot: [
+            '刻着猫爪印的银哨子：吹响时能让附近 30 尺内的野猫变得异常配合。',
+            '微温的赤曜石吊坠：握在手里在寒夜中如炭火般温暖（价值 35 金币）。',
+            '一张写满奇怪食谱的羊皮纸，最后一行竟然是半段未完成的 2 环咒文！'
+          ],
+          hook: [
+            '天空骤然飘下金色羽毛，触地即化为星尘，似乎附近有高位施法者在开启传送门。',
+            '一只会口吐人言的灰松鼠跳上你的肩膀：「喂！别走那条路，哥布林在桥下抹了黄油！」',
+            '远方钟声连敲三下——不是报时，而是仙魔奥域久违的奥术潮汐来袭。'
+          ]
+        };
+        const arr = pools[b.dataset.gen];
+        out.textContent = arr[Math.floor(Math.random() * arr.length)];
+        out.classList.remove('hidden');
+        haptic(10);
+      }));
+
+      document.getElementById('d-clear-hist')?.addEventListener('click', () => {
+        state.diceHistory = [];
+        saveState();
+        renderDice();
+      });
+    }
+
+    /* =========================================================
+       16. QUICK GLOBAL MODALS (Quests & Floating d20)
+       ========================================================= */
+    function openQuestModal() {
+      const html = `
+        <div class="space-y-2.5">
+          ${state.quests.map(q => `
+            <div class="p-3 rounded-xl bg-[var(--content)] border ${q.status === 'done' ? 'border-[var(--success)]/40' : 'border-[var(--border)]'} space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <span class="font-bold text-sm">${q.title}</span>
+                <span class="text-xs px-2 py-0.5 rounded-full ${q.status === 'done' ? 'tint-success' : 'tint-primary'}">${q.status === 'done' ? '已完成' : '进行中'}</span>
+              </div>
+              <p class="text-xs text-[var(--muted-foreground)] leading-relaxed">${q.desc}</p>
+              <div class="text-xs font-mono text-[var(--foreground)]/80">奖励：${q.rewardText}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+      openModal('冒险任务日志', html);
+    }
+
+    function openQuickDiceModal() {
+      const html = `
+        <div class="text-center space-y-3">
+          <div id="qd-result" class="text-5xl font-extrabold font-mono text-[var(--primary)] py-4 bg-[var(--content)] rounded-2xl border border-[var(--border)]">?</div>
+          <div id="qd-detail" class="text-xs font-mono text-[var(--muted-foreground)]">点击任意骰子立即快投</div>
+          <div class="grid grid-cols-4 gap-2">
+            ${[4,6,8,10,12,20,100].map(s => `
+              <button data-qd="${s}" class="qd-btn min-h-[46px] rounded-xl bg-[var(--content)] border border-[var(--border)] hover:border-[var(--primary)] font-mono font-bold text-sm">d${s}</button>
+            `).join('')}
+            <button data-qd="adv" class="qd-btn min-h-[46px] rounded-xl tint-primary font-bold text-xs">d20 优势</button>
+          </div>
+          <button id="qd-open-full" class="w-full min-h-[40px] rounded-xl border border-[var(--border)] text-xs font-semibold">打开完整骰盘工具 ›</button>
+        </div>
+      `;
+      openModal('快速投骰', html, (body) => {
+        body.querySelectorAll('.qd-btn').forEach(b => b.addEventListener('click', () => {
+          const val = b.dataset.qd;
+          let res, desc, crit = false, fail = false;
+          if (val === 'adv') {
+            const r = rollD20(0, 'adv');
+            res = r.total; crit = r.isCrit; fail = r.isFumble;
+            desc = `优势 d20 [${r.r1}, ${r.r2}] 取高 = ${res}`;
+          } else {
+            const s = Number(val);
+            res = rollDie(s);
+            if (s === 20) { crit = res === 20; fail = res === 1; }
+            desc = `1d${s} = ${res}${crit ? ' 【大成功！】' : fail ? ' 【大失败！】' : ''}`;
+          }
+          body.querySelector('#qd-result').textContent = res;
+          body.querySelector('#qd-detail').textContent = desc;
+          recordDiceHistory(val === 'adv' ? '快投·优势d20' : `快投·d${val}`, desc, res, crit ? '大成功' : fail ? '大失败' : '');
+          sfxDice(crit, fail);
+          saveState();
+        }));
+        body.querySelector('#qd-open-full').addEventListener('click', () => {
+          closeModal();
+          switchTab('dice');
+        });
+      });
+    }
+
+    /* =========================================================
+       17. BOOTSTRAP
+       ========================================================= */
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+    });
+    document.getElementById('hud-char-btn').addEventListener('click', () => switchTab('character'));
+    document.getElementById('hud-quest-btn').addEventListener('click', openQuestModal);
+    document.getElementById('hud-dice-btn').addEventListener('click', openQuickDiceModal);
+    document.getElementById('hud-sound-btn').addEventListener('click', () => {
+      state.soundOn = !state.soundOn;
+      saveState();
+      updateHUD();
+      toast(state.soundOn ? '已开启音效' : '已静音', 'primary');
+    });
+    document.getElementById('modal-close').addEventListener('click', closeModal);
+    document.getElementById('modal-root').addEventListener('click', e => {
+      if (e.target.id === 'modal-root') closeModal();
+    });
+
+    // Escape key closes modal
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') closeModal();
+    });
+
+    
+    window.addEventListener('load', () => {
+      const test = document.createElement('div');
+      test.className = 'flex';
+      document.body.appendChild(test);
+      const ok = getComputedStyle(test).display === 'flex';
+      test.remove();
+      if (!ok) {
+        const banner = document.createElement('div');
+        banner.style.cssText = 'position:fixed;top:0;left:0;right:0;z-index:999;padding:10px 14px;background:#b06c14;color:#fff;font-size:12px;text-align:center;';
+        banner.textContent = '提示：样式脚本加载较慢或网络无法访问 gstatic CDN，请检查网络后刷新。';
+        document.body.appendChild(banner);
+      }
+    });
+
+    // Initial render
+    switchTab(state.activeTab || 'adventure');
+  </script>
+</body>
+</html>
